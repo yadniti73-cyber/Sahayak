@@ -3,16 +3,16 @@ import { ArrowRight, Circle, CheckCircle2, Star } from "lucide-react";
 
 export function ButtonLink({ href, children, variant = "primary", className = "" }) {
   const styles = {
-    primary: "bg-app-primary text-white hover:bg-app-primaryDark border border-app-primary",
-    green: "bg-green-600 text-white hover:bg-green-700 border border-green-600",
-    secondary: "bg-white text-app-primary hover:bg-blue-50 border border-blue-200",
+    primary: "bg-[#0b1736] text-white hover:bg-[#15275a] border border-[#0b1736]",
+    green: "bg-[#0e8a5f] text-white hover:bg-[#0b744f] border border-[#0e8a5f]",
+    secondary: "bg-white/70 text-[#0b1736] hover:bg-white border border-[#0b1736]",
     ghost: "bg-transparent text-app-text hover:bg-slate-100 border border-transparent",
   };
 
   return (
     <Link
       href={href}
-      className={`group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 hover:shadow-soft ${styles[variant]} ${className}`}
+      className={`group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 hover:shadow-soft ${styles[variant]} ${className}`}
     >
       {children}
       {variant !== "ghost" ? (
@@ -24,9 +24,10 @@ export function ButtonLink({ href, children, variant = "primary", className = ""
 
 export function Badge({ children, tone = "blue" }) {
   const tones = {
-    blue: "bg-blue-50 text-app-primary border-blue-100",
-    green: "bg-emerald-50 text-emerald-700 border-emerald-100",
-    amber: "bg-amber-50 text-amber-700 border-amber-100",
+    blue: "bg-[#e4f0fd] text-[#1d5fc4] border-[#b8d6f6]",
+    green: "bg-[#e6f8ec] text-[#16803c] border-[#b6e6c4]",
+    amber: "bg-[#fff3dc] text-[#c26a00] border-[#f6d9a0]",
+    purple: "bg-[#f2e9fd] text-[#7b3fc4] border-[#d9c3f5]",
     gray: "bg-slate-50 text-slate-600 border-slate-200",
     red: "bg-red-50 text-red-700 border-red-100",
   };
@@ -44,25 +45,26 @@ export function Panel({ children, className = "", ...rest }) {
 
 // `highlight` is rendered in the blue-to-green gradient after `title`.
 // Use as="h2" for any heading that is not the page's main title.
-export function SectionHeading({ eyebrow, title, highlight, description, align = "left", as: Tag = "h1", size = "lg" }) {
+export function SectionHeading({ eyebrow, eyebrowTone = "green", title, highlight, description, align = "left", as: Tag = "h1", size = "lg", serif = false }) {
+  const eyebrowCls = eyebrowTone === "blue" ? "text-[#2b5fa8]" : "text-emerald-700";
   return (
-    <div className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+    <div className={align === "center" ? "mx-auto max-w-4xl text-center" : "max-w-3xl"}>
       {eyebrow ? (
-        <p className="text-sm font-semibold uppercase tracking-wide text-green-700">{eyebrow}</p>
+        <p className={`text-sm font-bold uppercase tracking-wide ${eyebrowCls}`}>{eyebrow}</p>
       ) : null}
-      <Tag className={`mt-3 font-display font-semibold leading-tight text-app-text ${size === "sm" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"}`}>
+      <Tag className={`mt-3 ${serif ? "font-display font-bold" : "font-extrabold tracking-tight"} leading-[1.1] text-[#0b1736] ${size === "sm" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl lg:text-6xl"}`}>
         {title}
         {highlight ? (
           <>
             {" "}
-            <span className="bg-gradient-to-r from-app-primary to-green-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blue-700 to-emerald-600 bg-clip-text text-transparent">
               {highlight}
             </span>
           </>
         ) : null}
       </Tag>
       {description ? (
-        <p className="mt-4 text-base leading-7 text-app-muted sm:text-lg">{description}</p>
+        <p className="mt-4 text-base leading-7 text-slate-600 sm:text-xl sm:leading-8">{description}</p>
       ) : null}
     </div>
   );
@@ -77,7 +79,7 @@ export function StatCard({ label, value, detail, icon: Icon }) {
           <p className="mt-2 text-2xl font-bold text-app-text">{value}</p>
         </div>
         {Icon ? (
-          <span className="rounded-lg bg-blue-50 p-3 text-app-primary transition group-hover:bg-green-50 group-hover:text-green-600">
+          <span className="rounded-full bg-[#eceff5] p-3 text-[#0b1736] transition group-hover:bg-emerald-50 group-hover:text-emerald-700">
             <Icon size={20} aria-hidden="true" />
           </span>
         ) : null}

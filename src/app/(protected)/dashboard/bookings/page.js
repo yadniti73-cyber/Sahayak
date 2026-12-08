@@ -1,4 +1,4 @@
-import { DashboardShell, ButtonLink, EmptyState, SectionHeading } from "@/components";
+import { DashboardShell, ButtonLink, EmptyState } from "@/components";
 import { BookingCard } from "@/components/domain-cards";
 import { requirePageAccess } from "@/server/auth/route-guards";
 import { getBookingViewsForUser } from "@/server/dashboard/queries";
@@ -8,14 +8,9 @@ export default async function SeekerBookingsPage() {
   const bookings = await getBookingViewsForUser(user.id, "SEEKER");
 
   return (
-    <DashboardShell role="seeker" title="Bookings">
+    <DashboardShell role="seeker" title="Bookings" description="Track requested, confirmed, completed, and cancelled mentorship sessions.">
       <div className="grid gap-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="Bookings"
-            title="Manage your guidance sessions"
-            description="Track requested, confirmed, completed, and cancelled mentorship sessions."
-          />
           <ButtonLink href="/mentors">Book new session</ButtonLink>
         </div>
         {bookings.length === 0 ? (

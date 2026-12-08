@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText } from "lucide-react";
-import { DashboardShell, Badge, Panel, SectionHeading } from "@/components";
+import { Badge, Panel, SectionHeading } from "@/components";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminReviewPanel } from "@/components/mentor-verification/AdminReviewPanel";
 import { DOC_TYPES, formatBytes, SESSION_MODES, STATUS_META } from "@/features/mentor-verification/constants";
 import { getApplicationForAdmin } from "@/features/mentor-verification/server/service";
@@ -37,9 +38,9 @@ export default async function AdminMentorDetailPage({ params }) {
   const mode = SESSION_MODES.find((x) => x.value === m.profile.mode)?.label;
 
   return (
-    <DashboardShell role="admin" title="Mentor application">
+    <AdminShell title="Mentor application">
       <div className="grid gap-6">
-        <Link href="/admin/mentors" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-app-primary hover:underline">
+        <Link href="/admin/mentors/applications" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-app-primary hover:underline">
           <ArrowLeft size={16} aria-hidden="true" /> All mentors
         </Link>
 
@@ -160,6 +161,6 @@ export default async function AdminMentorDetailPage({ params }) {
           </Panel>
         ) : null}
       </div>
-    </DashboardShell>
+    </AdminShell>
   );
 }

@@ -8,7 +8,7 @@ export default async function SeekerHomePage() {
   const data = await getSeekerOverview(user.id);
 
   return (
-    <DashboardShell role="seeker" title="Home">
+    <DashboardShell role="seeker" title="Home" description="Your upcoming sessions, saved mentors and guidance progress.">
       <DashboardOverview data={data} />
     </DashboardShell>
   );

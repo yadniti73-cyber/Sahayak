@@ -10,10 +10,9 @@ import { GLogo } from "../GLogo";
 import { getInitials, useAuth } from "../providers/AuthContext";
 
 const links = [
-  // { label: "Find Mentors", href: "/mentors" },
-  { label: "How it works ?", href: "/how-it-works" },
+  { label: "Find Mentors", href: "/mentors" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "About us", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export function PublicHeader({ children, className = "" }) {
@@ -163,7 +162,7 @@ export function PublicHeader({ children, className = "" }) {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-4">
+        <div className="ml-auto flex items-center gap-2 lg:ml-2 lg:border-l lg:border-slate-200 lg:pl-4">
           {user ? (
             <Link href={homeHref} title={`${user.firstName} ${user.lastName}`}>
               <Avatar

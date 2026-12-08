@@ -43,7 +43,7 @@ function Tile({ slug, name, pill, Icon, tone }) {
 
 export function Features() {
   return (
-    <section id="features" className="bg-gradient-to-b from-white via-[#f4f8ff] to-white py-16">
+    <section id="features" className="bg-section-blue py-16">
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-12">
         <Reveal>
           <p className="text-base font-semibold uppercase tracking-wide text-[#0f7a3d]">Why GuideShala</p>

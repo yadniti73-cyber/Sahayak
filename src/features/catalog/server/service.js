@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { connectMongo } from "@/server/db/mongo";
+import { connectMongo, isDbUnavailableError } from "@/server/db/mongo";
 import { Category } from "@/server/models/category";
 import {
   createCategory,
@@ -119,4 +119,20 @@ export async function removeCategory(slugValue) {
 
   await Category.updateOne({ _id: category._id, active: true }, { $set: { active: false, updatedAt: new Date() } });
   return { slug, name: category.name };
+}
+
+/**
+ * Runs a public-page data loader and, if the database cannot be reached, returns the fallback
+ * instead of crashing the page. Returns [value, unavailable].
+ */
+export async function loadOrFallback(loader, fallback) {
+  try {
+    return [await loader(), false];
+  } catch (error) {
+    if (isDbUnavailableError(error)) {
+      console.error("[catalog] database unavailable:", error.code || error.name || error.message);
+      return [fallback, true];
+    }
+    throw error;
+  }
 }

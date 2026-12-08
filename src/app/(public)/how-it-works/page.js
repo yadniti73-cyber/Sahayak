@@ -1,14 +1,16 @@
-import { CalendarCheck, Clock, Languages, MessageSquare, Phone, Repeat, Search, ShieldCheck, Star, UserPlus, Video, MapPin } from "lucide-react";
-import { PublicShell, Badge, ButtonLink, CheckItem, Panel } from "@/components";
-import { PageHero, Section, NumberDot } from "@/components/PageHero";
+import { Check, MapPin, Phone, Video } from "lucide-react";
+import { PublicShell } from "@/components";
+import { HowItWorksJourney } from "@/components/HowItWorksJourney";
+import { HeroIconBackdrop } from "@/components/HeroIconBackdrop";
 import { Reveal } from "@/components/Reveal";
+import { Dot, Ring, Sparkle } from "@/components/decor";
+import { Hl } from "@/components/gs-ui";
 
-const steps = [
-  [Search, "Search with intent", "Find mentors by category, city, language, session mode, rating, price, and availability."],
-  [ShieldCheck, "Evaluate trust", "Review profile photo, verification, experience, languages, ratings, and completed sessions."],
-  [CalendarCheck, "Request guidance", "Choose a date, time, session mode, and optional note. The mentor confirms or suggests a reschedule."],
-  [Repeat, "Continue the relationship", "Track sessions, leave reviews, save mentors, and return when you need the next conversation."],
-];
+export const metadata = {
+  title: "How it works | GuideShala",
+  description:
+    "Four steps for seekers and four for guides, plus everything you need to know before, during, and after your first session.",
+};
 
 const modes = [
   [Video, "Video session", "Talk one to one from home, with no travel."],
@@ -17,18 +19,10 @@ const modes = [
 ];
 
 const statuses = [
-  ["Requested", "amber", "You sent a request. The guide has not answered yet."],
-  ["Confirmed", "green", "The guide accepted. Date, time and mode are fixed."],
-  ["Reschedule requested", "amber", "The guide suggested another time. Accept it or pick a new slot."],
-  ["Completed", "blue", "The session is done. You can leave a review and book again."],
-];
-
-const guideSteps = [
-  [UserPlus, "Create your profile", "Register and tell seekers who you are, what you know and where you work."],
-  [ShieldCheck, "Get verified", "Upload verification documents so your profile can carry the Verified badge."],
-  [Clock, "Set availability", "Open weekly time windows that suit you. Seekers book inside them."],
-  [MessageSquare, "Answer requests", "Confirm a request or suggest another time."],
-  [Star, "Build your name", "Ratings and reviews from finished sessions appear on your public profile."],
+  ["Requested", "amber", "Awaiting reply"],
+  ["Rescheduled", "purple", "New time proposed"],
+  ["Confirmed", "green", "Time & mode fixed"],
+  ["Completed", "blue", "Time to review"],
 ];
 
 const prep = [
@@ -36,100 +30,99 @@ const prep = [
   "Pick the mode that suits you: video from home or in person.",
   "Choose a guide who speaks the language you are comfortable in.",
   "Add a short note to your request so the guide can prepare.",
+  "Speak in the language you think in. The guide is there to understand you.",
 ];
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage({ searchParams }) {
+  const sp = (await searchParams) || {};
+  const initialRole = sp.role === "guide" || sp.role === "mentor" ? "guide" : "seeker";
+
   return (
     <PublicShell>
-      <PageHero
-        eyebrow="How it works"
-        title="From uncertainty to a"
-        highlight="useful conversation"
-        description="The flow is designed to help seekers understand where they are, what they can do, and what happens next."
-      >
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/mentors">Find a Guide</ButtonLink>
-          <ButtonLink href="/register?role=mentor" variant="green">Join as Guide</ButtonLink>
-        </div>
-      </PageHero>
+      <HowItWorksJourney initialRole={initialRole} />
 
-      <Section eyebrow="For seekers" title="Four steps to" highlight="a guide">
-        <div className="relative grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          <div className="absolute left-0 right-0 top-6 hidden h-0.5 bg-gradient-to-r from-app-primary/30 to-green-500/30 lg:block" aria-hidden="true" />
-          {steps.map(([Icon, title, text], i) => (
-            <Reveal key={title} delay={i * 110}>
-              <div className="relative text-center">
-                <div className="flex justify-center"><NumberDot n={i + 1} /></div>
-                <Icon size={22} className="mx-auto mt-4 text-app-primary" aria-hidden="true" />
-                <h2 className="mt-2 text-lg font-bold">{title}</h2>
-                <p className="mt-1 text-sm leading-6 text-app-muted">{text}</p>
-              </div>
-            </Reveal>
-          ))}
+      {/* Session success guide */}
+      <section className="relative overflow-hidden border-t border-slate-200/60 pb-20 pt-14">
+        <HeroIconBackdrop />
+        <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+          <Sparkle size={40} className="absolute left-[9%] top-12" />
+          <Sparkle size={22} className="absolute left-[7.5%] top-24" />
+          <Dot size={10} className="absolute left-[10%] top-8" />
+          <Ring size={24} className="absolute left-[8%] top-32" />
+          <Dot size={16} className="absolute left-[11%] top-44" />
+          <Sparkle size={44} className="absolute right-[9%] top-10" />
+          <Sparkle size={22} className="absolute right-[13%] top-24" />
+          <Ring size={32} className="absolute right-[7%] top-32" />
+          <Dot size={14} className="absolute right-[11%] top-44" />
         </div>
-      </Section>
 
-      <Section tone="blue" eyebrow="Your session" title="Pick the way you want to" highlight="meet">
-        <div className="grid gap-4 md:grid-cols-3">
-          {modes.map(([Icon, title, text], i) => (
-            <Reveal key={title} delay={i * 110}>
-              <Panel className="group h-full transition duration-200 hover:-translate-y-1 hover:shadow-soft">
-                <span className="inline-flex rounded-lg bg-blue-50 p-3 text-app-primary transition group-hover:bg-green-50 group-hover:text-green-600">
-                  <Icon size={22} aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-app-muted">{text}</p>
-              </Panel>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      <Section eyebrow="After you request" title="What the status" highlight="means" description="A guide can also reject a request, and either side can cancel before the session.">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {statuses.map(([label, tone, text], i) => (
-            <Reveal key={label} delay={i * 110}>
-              <Panel className="h-full">
-                <Badge tone={tone}>{label}</Badge>
-                <p className="mt-3 text-sm leading-6 text-app-muted">{text}</p>
-              </Panel>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      <Section tone="green" eyebrow="For guides" title="Five steps to" highlight="start guiding">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-          {guideSteps.map(([Icon, title, text], i) => (
-            <Reveal key={title} delay={i * 90}>
-              <Panel className="h-full transition duration-200 hover:-translate-y-1 hover:shadow-soft">
-                <span className="inline-flex rounded-lg bg-gradient-to-br from-blue-50 to-green-50 p-3 text-app-primary">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <p className="mt-3 text-xs font-bold uppercase tracking-wide text-green-700">Step {i + 1}</p>
-                <h3 className="mt-1 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-app-muted">{text}</p>
-              </Panel>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      <Section tone="wash" eyebrow="Before the call" title="Small things that make a session" highlight="better">
-        <Reveal>
-          <Panel className="max-w-3xl">
-            <div className="grid gap-4">
-              {prep.map((item) => (
-                <CheckItem key={item}>{item}</CheckItem>
-              ))}
-            </div>
-            <p className="mt-5 inline-flex items-center gap-2 text-sm text-app-muted">
-              <Languages size={16} className="text-app-primary" aria-hidden="true" />
-              Speak in the language you think in. The guide is there to understand you.
+        <div className="relative mx-auto w-full max-w-[1280px] px-6 lg:px-10">
+          <Reveal className="text-center">
+            <p className="text-lg font-bold uppercase tracking-wide text-emerald-700">Session success guide</p>
+            <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight text-[#0b1736] sm:text-6xl">
+              Make the most of <Hl>your sessions</Hl>
+            </h2>
+            <p className="mx-auto mt-5 max-w-3xl text-lg text-slate-600 sm:text-xl">
+              Everything you need to know before, during, and after your first conversation.
             </p>
-          </Panel>
-        </Reveal>
-      </Section>
+          </Reveal>
+
+          <div className="mt-16 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+            <div>
+              <Reveal>
+                <h3 className="text-3xl font-bold text-[#0b1736]">Pick the way you want to meet</h3>
+              </Reveal>
+              <div className="mt-6 grid gap-5 sm:grid-cols-3">
+                {modes.map(([Icon, title, text], i) => (
+                  <Reveal key={title} delay={i * 100}>
+                    <div className="gs-card group h-full p-5 transition duration-200 hover:-translate-y-1">
+                      <span className="inline-flex h-14 w-14 items-center justify-center rounded-xl bg-[#e4effb] text-[#2b6cc4]">
+                        <Icon size={24} aria-hidden="true" />
+                      </span>
+                      <h4 className="mt-6 text-xl font-bold text-[#0b1736]">{title}</h4>
+                      <p className="mt-2 text-[15px] leading-6 text-slate-700">{text}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+
+              <hr className="my-10 border-slate-300/60" />
+
+              <Reveal>
+                <h3 className="text-3xl font-bold text-[#0b1736]">What the request status means</h3>
+                <ul className="mt-6 flex flex-wrap gap-4">
+                  {statuses.map(([label, tone, text]) => (
+                    <li key={label} className={`gs-pill gs-pill--${tone} text-lg`}>
+                      <span><b>{label}:</b> {text}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-sm text-slate-600">
+                  A guide can also decline a request, and either side can cancel before the session.
+                </p>
+              </Reveal>
+            </div>
+
+            <div>
+              <Reveal>
+                <h3 className="text-3xl font-bold leading-tight text-[#0b1736]">Small things that make a session better</h3>
+              </Reveal>
+              <Reveal delay={120}>
+                <div className="gs-card mt-6 p-6">
+                  <ul className="grid gap-5">
+                    {prep.map((item) => (
+                      <li key={item} className="flex gap-4 text-lg leading-7 text-[#0b1736]">
+                        <Check size={22} strokeWidth={2.2} className="mt-1 shrink-0" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
     </PublicShell>
   );
 }

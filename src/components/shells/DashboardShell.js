@@ -14,6 +14,9 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  MessagesSquare,
+  Search,
+  Wallet,
   Settings,
   ShieldCheck,
   User,
@@ -23,6 +26,7 @@ import {
 import { dashboardNavigation } from "@/lib/navigation";
 import { APP_ROUTES } from "@/lib/routes";
 import { Avatar } from "../app-primitives";
+import { GLogo } from "../GLogo";
 import { getInitials, useAuth } from "../providers/AuthContext";
 
 const iconMap = {
@@ -33,19 +37,23 @@ const iconMap = {
   Profile: User,
   Settings,
   Schedule: CalendarCheck,
-  Availability: CalendarDays,
+  Availability: MessagesSquare,
   Analytics: BarChart3,
   Users,
   Mentors: ShieldCheck,
   Categories: BookOpen,
   Reports: BarChart3,
   Feedback: MessageSquareText,
+  "My Sessions": CalendarDays,
+  "Earnings & Payouts": Wallet,
+  "Mentor Acquisition": Users,
 };
 
 const roleTone = {
   seeker: "bg-blue-50 text-app-primary border-blue-100",
   mentor: "bg-emerald-50 text-emerald-700 border-emerald-100",
   admin: "bg-slate-900 text-white border-slate-900",
+  seekerAdmin: "bg-[#e3e8fb] text-[#2f3f9e] border-[#cfd7f6]",
 };
 
 const profileRoute = {
@@ -93,15 +101,16 @@ function SidebarContent({ role, navItems, activeHref, onNavigate, user, authLoad
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-app-border px-5">
         <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5" aria-label="GuideShala home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.png" alt="" width={34} height={31} className="h-8 w-auto" />
-          <span className="text-xl font-extrabold tracking-tight text-[#1366c4]">
-            Guide<span className="text-[#0f7a3d]">Shala</span>
+          <GLogo size={34} />
+          <span className="text-xl font-extrabold tracking-tight text-[#0b1736]">
+            Guide<span className="text-emerald-700">Shala</span>
           </span>
         </Link>
-        <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${roleTone[role] || roleTone.seeker}`}>
-          {role}
-        </span>
+        {role === "admin" ? (
+          <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${roleTone.seekerAdmin}`}>
+            Admin
+          </span>
+        ) : null}
       </div>
 
       <nav className="grid flex-1 content-start gap-1 overflow-y-auto p-4" aria-label={`${role} navigation`}>
@@ -114,14 +123,14 @@ function SidebarContent({ role, navItems, activeHref, onNavigate, user, authLoad
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition duration-200 ${
+              className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-200 ${
                 active
-                  ? "bg-gradient-to-r from-blue-50 to-green-50 text-app-primary shadow-sm ring-1 ring-blue-100"
-                  : "text-app-muted hover:translate-x-0.5 hover:bg-blue-50 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-primary"
+                  ? "bg-[#c9ecd8] text-[#0b5d36] ring-1 ring-[#9fd8b8]"
+                  : "text-slate-700 hover:translate-x-0.5 hover:bg-white hover:text-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
               }`}
             >
               <span
-                className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-app-primary to-green-500 transition-opacity ${
+                className={`hidden absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-app-primary to-green-500 transition-opacity ${
                   active ? "opacity-100" : "opacity-0"
                 }`}
                 aria-hidden="true"
@@ -143,13 +152,13 @@ function SidebarContent({ role, navItems, activeHref, onNavigate, user, authLoad
   );
 }
 
-export function DashboardShell({ children, role = "seeker", title = "Dashboard", className = "" }) {
+export function DashboardShell({ children, role = "seeker", title = "Dashboard", description = "", actions = null, className = "" }) {
   const navItems = dashboardNavigation[role] || dashboardNavigation.seeker;
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading: authLoading, clearUser } = useAuth();
   const [drawer, setDrawer] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  
 
   // Longest matching nav href wins, so /dashboard and /dashboard/home do not both light up.
   const activeHref = navItems
@@ -160,15 +169,6 @@ export function DashboardShell({ children, role = "seeker", title = "Dashboard",
   useEffect(() => {
     setDrawer(false);
   }, [pathname]);
-
-  useEffect(() => {
-    function onScroll() {
-      setScrolled(window.scrollY > 4);
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     document.body.style.overflow = drawer ? "hidden" : "";
@@ -188,9 +188,9 @@ export function DashboardShell({ children, role = "seeker", title = "Dashboard",
   }
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br from-white via-blue-50/50 to-green-50/40 text-app-text ${role === "admin" ? "admin-workspace" : ""} ${className}`}>
+    <div className={`workspace-shell min-h-screen text-[#0b1736] ${role === "admin" ? "admin-workspace" : ""} ${className}`}>
       <div className="grid min-h-screen lg:grid-cols-[260px_1fr]">
-        <aside className="sticky top-0 hidden h-screen border-r border-app-border bg-white/90 backdrop-blur lg:block">
+        <aside className="sticky top-0 hidden h-screen border-r border-slate-200/70 bg-white/90 backdrop-blur lg:block">
           <SidebarContent role={role} navItems={navItems} activeHref={activeHref} user={user} authLoading={authLoading} onLogout={logout} />
         </aside>
 
@@ -220,36 +220,44 @@ export function DashboardShell({ children, role = "seeker", title = "Dashboard",
         </div>
 
         <div className="min-w-0">
-          <header
-            className={`sticky top-0 z-30 border-b border-app-border transition duration-300 ${
-              scrolled ? "bg-white/80 shadow-soft backdrop-blur-lg" : "bg-white/95 backdrop-blur"
-            }`}
-          >
-            <div className="h-1 bg-gradient-to-r from-app-primary via-green-500 to-app-primary" aria-hidden="true" />
-            <div className="flex min-h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <header className="px-4 pb-2 pt-5 sm:px-6 lg:px-8">
+            <div className="flex items-start gap-3">
               <button
                 type="button"
                 onClick={() => setDrawer(true)}
                 aria-label="Open menu"
-                className="rounded-lg border border-app-border bg-white p-2 text-app-primary transition hover:bg-blue-50 lg:hidden"
+                className="mt-1 rounded-lg border border-app-border bg-white p-2 text-app-primary transition hover:bg-blue-50 lg:hidden"
               >
                 <Menu size={19} aria-hidden="true" />
               </button>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-green-700">{role} workspace</p>
-                <h1 className="truncate text-lg font-bold text-app-text">{title}</h1>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0f7a5a]">{role} workspace</p>
+                <h1 className="text-2xl font-bold leading-tight text-[#0b1736] sm:text-3xl">{title}</h1>
+                {description ? <p className="mt-1 text-sm text-[#27364f] sm:text-base">{description}</p> : null}
               </div>
-              <button
-                type="button"
-                className="relative ml-auto rounded-lg border border-app-border bg-white p-2 text-app-muted transition hover:border-green-300 hover:text-green-700"
-                aria-label="Notifications"
-              >
-                <Bell size={19} aria-hidden="true" />
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white" aria-hidden="true" />
-              </button>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Search"
+                  className="hidden rounded-lg border border-app-border bg-white p-2.5 text-[#27364f] shadow-sm transition hover:text-app-primary sm:block"
+                >
+                  <Search size={18} aria-hidden="true" />
+                </button>
+                {actions}
+                <button
+                  type="button"
+                  className="relative rounded-lg border border-app-border bg-white p-2.5 text-[#27364f] shadow-sm transition hover:text-green-700"
+                  aria-label="Notifications"
+                >
+                  <Bell size={18} aria-hidden="true" />
+                </button>
+                {user ? (
+                  <Avatar initials={getInitials(user.firstName, user.lastName)} src={user.pictureUrl} alt="" size="sm" />
+                ) : null}
+              </div>
             </div>
           </header>
-          <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main className="px-4 pb-10 pt-4 sm:px-6 lg:px-8">{children}</main>
         </div>
       </div>
     </div>

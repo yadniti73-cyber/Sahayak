@@ -10,7 +10,7 @@ export default async function MentorDashboardPage() {
   const [data, verification] = await Promise.all([getMentorOverview(user.id), getMentorVerificationStatus(user.id)]);
 
   return (
-    <DashboardShell role="mentor" title="Mentor dashboard">
+    <DashboardShell role="mentor" title="Overview" description="Your day at a glance: sessions, requests, rating and profile strength.">
       <div className="grid gap-6">
         {verification.status !== "APPROVED" ? (
           <VerificationBanner status={verification.status} note={verification.note} href="/mentor/profile" />

@@ -72,13 +72,3 @@ export function filterAndSortMentors(items = [], params = {}) {
   else if (sort === "experience") out = [...out].sort((a, b) => num(b.experience) - num(a.experience));
   return out;
 }
-EOF
-cat > components/MentorFilters.js <<'EOF'
-
-EOF
-python3 - <<'EOF'
-import re
-p='/home/claude/proj/src/components/domain-cards.js'
-s=open(p,newline='').read()
-print('\r\n' in s)
-EOF

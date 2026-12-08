@@ -17,12 +17,10 @@ export const dashboardNavigation = {
     { label: "Settings", href: APP_ROUTES.dashboardSettings },
   ],
   mentor: [
-    { label: "Dashboard", href: APP_ROUTES.mentorDashboard },
-    { label: "Bookings", href: APP_ROUTES.mentorBookings },
-    { label: "Schedule", href: APP_ROUTES.mentorCalendar },
+    { label: "Overview", href: APP_ROUTES.mentorDashboard },
+    { label: "My Sessions", href: APP_ROUTES.mentorBookings },
     { label: "Availability", href: APP_ROUTES.mentorAvailability },
-    { label: "Profile", href: APP_ROUTES.mentorProfile },
-    { label: "Analytics", href: APP_ROUTES.mentorAnalytics },
+    { label: "Earnings & Payouts", href: APP_ROUTES.mentorEarnings },
     { label: "Settings", href: APP_ROUTES.mentorSettings },
   ],
   admin: [
@@ -31,8 +29,10 @@ export const dashboardNavigation = {
     { label: "Mentors", href: APP_ROUTES.adminMentors },
     { label: "Categories", href: APP_ROUTES.adminCategories },
     { label: "Bookings", href: APP_ROUTES.adminBookings },
+    { label: "Escrow & Disputes", href: APP_ROUTES.adminEscrow },
     { label: "Reports", href: APP_ROUTES.adminReports },
     { label: "Feedback", href: APP_ROUTES.adminFeedback },
+    { label: "Mentor Acquisition", href: APP_ROUTES.adminMentorAcquisition },
     { label: "Settings", href: APP_ROUTES.adminSettings },
   ],
 };

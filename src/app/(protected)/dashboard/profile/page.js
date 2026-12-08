@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
-import { DashboardShell, Avatar, Panel, SectionHeading } from "@/components";
+import { DashboardShell, Avatar, Panel } from "@/components";
 import { ProfilePhotoUploader } from "@/components/ProfilePhotoUploader";
 import { getInitials, useAuth } from "@/components/providers";
 
@@ -100,13 +100,8 @@ export default function SeekerProfilePage() {
   const fullName = [saved?.firstName, saved?.lastName].filter(Boolean).join(" ");
 
   return (
-    <DashboardShell role="seeker" title="Profile">
+    <DashboardShell role="seeker" title="Profile" description="A useful profile helps mentors understand your city, language preference, and current goals.">
       <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <SectionHeading
-          eyebrow="Profile"
-          title="Keep your guidance context clear"
-          description="A useful profile helps mentors understand your city, language preference, and current goals."
-        />
         {!editing ? (
           <Panel>
             {!loaded ? (

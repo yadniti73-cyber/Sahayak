@@ -1,4 +1,4 @@
-import { DashboardShell, SectionHeading } from "@/components";
+import { DashboardShell } from "@/components";
 import { MentorCalendar } from "@/components/MentorCalendar";
 import { requirePageAccess } from "@/server/auth/route-guards";
 import { getMentorBookingItems, getTodayKey } from "@/server/dashboard/queries";
@@ -18,13 +18,8 @@ export default async function MentorSchedulePage() {
   });
 
   return (
-    <DashboardShell role="mentor" title="Schedule">
+    <DashboardShell role="mentor" title="Schedule" description="Grey days are free. Yellow days have requests waiting for you, green days have completed sessions, and today is highlighted in red.">
       <div className="grid gap-6">
-        <SectionHeading
-          eyebrow="Schedule"
-          title="Your sessions at a glance"
-          description="Grey days are free. Yellow days have requests waiting for you, green days have completed sessions, and today is highlighted in red."
-        />
         <MentorCalendar items={items} todayKey={getTodayKey()} />
       </div>
     </DashboardShell>

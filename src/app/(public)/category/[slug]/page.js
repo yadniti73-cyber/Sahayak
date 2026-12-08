@@ -4,11 +4,13 @@ import { ArrowRight } from "lucide-react";
 import { PublicShell } from "@/components";
 import { MentorFilters } from "@/components/MentorFilters";
 import { MentorGrid } from "@/components/page-sections";
+import { DbNotice } from "@/components/DbNotice";
 import { HeroIconBackdrop } from "@/components/HeroIconBackdrop";
 import { Eyebrow, GButton, gsButtonClass } from "@/components/gs-ui";
 import {
   getCategoryBySlug,
   getMentors,
+  loadOrFallback,
 } from "@/features/catalog/server/service";
 import {
   PRICE_OPTIONS,
@@ -140,14 +142,21 @@ function EmptyIllustration() {
 export default async function CategoryDetailPage({ params, searchParams }) {
   const { slug } = await params;
   const sp = (await searchParams) || {};
-  const category = await getCategoryBySlug(slug);
+  const [category, catDown] = await loadOrFallback(() => getCategoryBySlug(slug), null);
 
+  if (catDown) {
+    return (
+      <PublicShell>
+        <div className="app-container py-20"><DbNotice /></div>
+      </PublicShell>
+    );
+  }
   if (!category) {
     notFound();
   }
 
   // Only verified mentors are returned.
-  const all = await getMentors({ category: category.name, limit: 60 });
+  const [all] = await loadOrFallback(() => getMentors({ category: category.name, limit: 60 }), []);
   const filters = {
     language: one(sp.language),
     price: one(sp.price),

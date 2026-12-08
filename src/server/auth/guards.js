@@ -6,10 +6,10 @@ import { connectMongo } from "@/server/db/mongo";
 import { appConfig } from "@/server/config";
 
 export async function getCurrentUser() {
-  await connectMongo();
   const cookieStore = await cookies();
   const token = cookieStore.get(appConfig.authCookieName)?.value;
 
+  // Signed-out visitors never need the database.
   if (!token) {
     return null;
   }
@@ -18,6 +18,8 @@ export async function getCurrentUser() {
   if (!payload?.sub || !payload?.sessionId) {
     return null;
   }
+
+  await connectMongo();
 
   const session = await findAuthSessionById(payload.sessionId);
   if (!session || session.revokedAt || (session.expiresAt && new Date(session.expiresAt) < new Date())) {

@@ -1,17 +1,15 @@
-import { DashboardShell, SectionHeading } from "@/components";
-import { AdminFeedbackManager } from "@/features/admin";
+import { AdminShell } from "@/components/admin/AdminShell";
+import FeedbackView from "@/components/admin/FeedbackView";
 import { requirePageAccess } from "@/server/auth/route-guards";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminFeedbackPage() {
   await requirePageAccess(["ADMIN"]);
+
   return (
-    <DashboardShell role="admin" title="Feedback">
-      <div className="grid gap-6">
-        <SectionHeading eyebrow="Community feedback" title="Review website feedback" description="Read submissions from the homepage, review ratings, and maintain feedback records." />
-        <AdminFeedbackManager />
-      </div>
-    </DashboardShell>
+    <AdminShell title="Feedback" description="Monitor, moderate, and analyze reviews, ratings, and issue reports from seekers and mentors.">
+      <FeedbackView />
+    </AdminShell>
   );
 }

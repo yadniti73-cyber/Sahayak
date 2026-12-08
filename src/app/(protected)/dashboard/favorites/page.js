@@ -1,4 +1,4 @@
-import { DashboardShell, ButtonLink, EmptyState, SectionHeading } from "@/components";
+import { DashboardShell, ButtonLink, EmptyState } from "@/components";
 import { MentorGrid } from "@/components/page-sections";
 import { requirePageAccess } from "@/server/auth/route-guards";
 import { getFavoriteMentorViews } from "@/server/dashboard/queries";
@@ -8,13 +8,8 @@ export default async function FavoritesPage() {
   const mentors = await getFavoriteMentorViews(user.id);
 
   return (
-    <DashboardShell role="seeker" title="Favorites">
+    <DashboardShell role="seeker" title="Favorites" description="Favorites make it easy to book repeat sessions when the next question arrives.">
       <div className="grid gap-6">
-        <SectionHeading
-          eyebrow="Saved mentors"
-          title="People you may return to"
-          description="Favorites make it easy to book repeat sessions when the next question arrives."
-        />
         {mentors.length === 0 ? (
           <EmptyState
             title="No saved mentors yet"

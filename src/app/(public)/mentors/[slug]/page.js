@@ -7,7 +7,8 @@ import { Section } from "@/components/PageHero";
 import { HeroIconBackdrop } from "@/components/HeroIconBackdrop";
 import { Reveal } from "@/components/Reveal";
 import { BookingWizard } from "@/components/BookingWizard";
-import { getMentorBySlug, getMentors } from "@/features/catalog/server/service";
+import { getMentorBySlug, getMentors, loadOrFallback } from "@/features/catalog/server/service";
+import { DbNotice } from "@/components/DbNotice";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -20,8 +21,15 @@ const expect = [
 
 export default async function MentorProfilePage({ params }) {
   const { slug } = await params;
-  const mentor = await getMentorBySlug(slug);
+  const [mentor, mentorDown] = await loadOrFallback(() => getMentorBySlug(slug), null);
 
+  if (mentorDown) {
+    return (
+      <PublicShell>
+        <div className="app-container py-20"><DbNotice /></div>
+      </PublicShell>
+    );
+  }
   if (!mentor) {
     notFound();
   }
@@ -29,13 +37,13 @@ export default async function MentorProfilePage({ params }) {
   const initials = mentor.name ? mentor.name.split(" ").map((word) => word[0]).join("") : "";
   const firstName = mentor.name ? mentor.name.split(" ")[0] : "this guide";
 
-  const pool = (await getMentors({ limit: 12 })).filter((item) => item.slug !== mentor.slug);
+  const pool = (await loadOrFallback(() => getMentors({ limit: 12 }), []))[0].filter((item) => item.slug !== mentor.slug);
   const sameArea = pool.filter((item) => item.category === mentor.category);
   const similar = (sameArea.length ? sameArea : pool).slice(0, 2);
 
   return (
     <PublicShell>
-      <section className="relative overflow-hidden border-b border-app-border bg-gradient-to-br from-white via-blue-50/60 to-green-50/50 py-12 lg:py-16">
+      <section className="relative overflow-hidden border-b border-slate-200/60 py-12 lg:py-16">
         <HeroIconBackdrop />
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl float-slow" />
         <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-green-200/40 blur-3xl float-slow" />

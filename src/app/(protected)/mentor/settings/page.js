@@ -1,28 +1,37 @@
-import { DashboardShell, Panel, SectionHeading } from "@/components";
+import { DashboardShell } from "@/components";
+import { MentorSettingsForm } from "@/components/workspace/MentorSettingsForm";
+import { parsePrice } from "@/components/workspace/ui";
+import { STATUS_META } from "@/features/mentor-verification/constants";
+import { connectMongo } from "@/server/db/mongo";
+import { MentorProfile } from "@/server/models/mentorProfile";
+import { requirePageAccess } from "@/server/auth/route-guards";
 
-export default function MentorSettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function MentorSettingsPage() {
+  const user = await requirePageAccess(["MENTOR"]);
+  await connectMongo();
+  const p = await MentorProfile.findOne({ userId: user.id }).lean();
+  const verified = Boolean(p?.verified);
+  const status = String(p?.verificationStatus || "DRAFT").toUpperCase();
+
+  const profile = {
+    verified,
+    statusLabel: STATUS_META[status]?.label || "Not submitted",
+    since: verified && p?.verifiedAt ? `Since ${new Date(p.verifiedAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}` : "Verification pending",
+    fee: parsePrice(p?.price),
+    domains: [p?.category, ...(p?.specializations || [])].filter(Boolean).join(", "),
+    rating: p?.reviewsCount ? Number(p.rating || 0).toFixed(1) : "-",
+    reviews: p?.reviewsCount || 0,
+  };
+
   return (
-    <DashboardShell role="mentor" title="Settings">
-      <div className="grid gap-6">
-        <SectionHeading
-          eyebrow="Settings"
-          title="Manage mentor preferences"
-          description="Tune notifications, profile visibility, session preferences, and verification reminders."
-        />
-        <div className="grid gap-4 md:grid-cols-2">
-          {["Accept video requests", "Accept in-person requests", "Show response time", "Notify for pending requests"].map((item) => (
-            <Panel key={item}>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="font-semibold">{item}</h2>
-                  <p className="mt-1 text-sm text-app-muted">This affects how seekers see and book your profile.</p>
-                </div>
-                <input type="checkbox" defaultChecked className="h-5 w-5 rounded border-app-border" />
-              </div>
-            </Panel>
-          ))}
-        </div>
-      </div>
+    <DashboardShell
+      role="mentor"
+      title="Mentor Settings"
+      description="Manage your professional profile, consulting fees, bank payouts, availability, and notifications."
+    >
+      <MentorSettingsForm profile={profile} />
     </DashboardShell>
   );
 }

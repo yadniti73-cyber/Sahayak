@@ -6,7 +6,8 @@ import { GetMatched } from "@/components/GetMatched";
 import { HeroIconBackdrop } from "@/components/HeroIconBackdrop";
 import { Reveal } from "@/components/Reveal";
 import { Eyebrow, Hl } from "@/components/gs-ui";
-import { getCategories } from "@/features/catalog/server/service";
+import { getCategories, loadOrFallback } from "@/features/catalog/server/service";
+import { DbNotice } from "@/components/DbNotice";
 
 // Quick links under the search box. Only shown when the category exists.
 const QUICK = [
@@ -22,7 +23,7 @@ export default async function CategoriesPage({ searchParams }) {
   const sp = (await searchParams) || {};
   const initialQuery = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
 
-  const raw = await getCategories();
+  const [raw, dbDown] = await loadOrFallback(() => getCategories(), []);
   // Plain objects only: these are handed to client components.
   const categories = raw.map((c) => ({
     name: c.name,
@@ -120,6 +121,7 @@ export default async function CategoriesPage({ searchParams }) {
 
       <section className="py-12">
         <div className="app-container">
+          {dbDown ? <DbNotice className="mb-6" /> : null}
           <CategoryExplorer
             categories={categories}
             initialQuery={initialQuery}

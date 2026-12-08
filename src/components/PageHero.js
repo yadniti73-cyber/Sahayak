@@ -1,20 +1,60 @@
 import { SectionHeading } from "./app-primitives";
 import { Reveal } from "./Reveal";
 import { HeroIconBackdrop } from "./HeroIconBackdrop";
+import { CornerSparkle, HeroSparkles } from "./decor";
 
-// Shared top-of-page block so every route opens like the home hero.
-export function PageHero({ eyebrow, title, highlight, description, children, aside }) {
+// Shared top-of-page block so every route opens like the design screenshots:
+// faint category icons, gold sparkles, eyebrow, gradient headline, optional
+// illustration (`aside`) and optional extra controls (`children`).
+//   align="center"  centred headline (default, as in "Make the most of your sessions")
+//   align="left"    left headline with `aside` on the right (as in "Four steps to a ...")
+//   serif           use the serif display face for the headline
+export function PageHero({
+  eyebrow,
+  eyebrowTone = "green",
+  title,
+  highlight,
+  description,
+  children,
+  aside,
+  align,
+  serif = false,
+  sparkles,
+  size = "lg",
+}) {
+  const left = (align || (aside ? "left" : "center")) === "left";
+  const showSparkles = sparkles ?? !left;
   return (
-    <section className="relative overflow-hidden border-b border-app-border bg-gradient-to-br from-white via-blue-50/60 to-green-50/50 py-12 lg:py-16">
+    <section className="relative overflow-hidden border-b border-slate-200/60 py-12 lg:py-16">
       <HeroIconBackdrop />
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl float-slow" />
-      <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-green-200/40 blur-3xl float-slow" />
-      <div className={`app-container relative grid items-center gap-8 ${aside ? "lg:grid-cols-[1fr_0.8fr]" : ""}`}>
-        <div>
+      {showSparkles ? <HeroSparkles /> : null}
+      <CornerSparkle />
+      <div
+        className={`app-container relative grid items-center gap-10 ${
+          aside ? "lg:grid-cols-[1.05fr_0.95fr]" : ""
+        }`}
+      >
+        <div className={left ? "lg:pl-10" : ""}>
           <Reveal>
-            <SectionHeading eyebrow={eyebrow} title={title} highlight={highlight} description={description} />
+            <SectionHeading
+              eyebrow={eyebrow}
+              eyebrowTone={eyebrowTone}
+              title={title}
+              highlight={highlight}
+              description={description}
+              align={left ? "left" : "center"}
+              serif={serif}
+              size={size}
+            />
           </Reveal>
-          {children ? <Reveal delay={150} className="mt-6">{children}</Reveal> : null}
+          {children ? (
+            <Reveal
+              delay={150}
+              className={`mt-7 ${left ? "" : "flex flex-wrap justify-center"}`}
+            >
+              {children}
+            </Reveal>
+          ) : null}
         </div>
         {aside ? <Reveal delay={200}>{aside}</Reveal> : null}
       </div>
@@ -23,10 +63,10 @@ export function PageHero({ eyebrow, title, highlight, description, children, asi
 }
 
 const tones = {
-  white: "bg-white",
-  blue: "bg-gradient-to-b from-white via-blue-50/50 to-white",
-  green: "bg-gradient-to-b from-white via-green-50/60 to-white",
-  wash: "bg-gradient-to-br from-blue-50/60 via-white to-green-50/60",
+  white: "",
+  blue: "bg-section-blue",
+  green: "bg-section-green",
+  wash: "bg-section-blue",
 };
 
 // A page section with an optional animated heading.
@@ -48,12 +88,12 @@ export function Section({ id, tone = "white", eyebrow, title, highlight, descrip
 export function IconTile({ Icon, label, detail }) {
   return (
     <div className="app-card group flex h-full items-center gap-3 p-4 transition duration-200 hover:-translate-y-1 hover:shadow-soft">
-      <span className="shrink-0 rounded-lg bg-blue-50 p-2.5 text-app-primary transition group-hover:bg-green-50 group-hover:text-green-600">
+      <span className="shrink-0 rounded-full bg-[#eceff5] p-2.5 text-[#0b1736] transition group-hover:bg-emerald-50 group-hover:text-emerald-700">
         <Icon size={20} aria-hidden="true" />
       </span>
       <div>
-        <p className="text-sm font-semibold text-app-text">{label}</p>
-        {detail ? <p className="text-xs leading-5 text-app-muted">{detail}</p> : null}
+        <p className="text-sm font-semibold text-[#0b1736]">{label}</p>
+        {detail ? <p className="text-xs leading-5 text-slate-600">{detail}</p> : null}
       </div>
     </div>
   );
@@ -61,7 +101,7 @@ export function IconTile({ Icon, label, detail }) {
 
 export function NumberDot({ n }) {
   return (
-    <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-app-primary to-green-600 text-lg font-bold text-white shadow-soft">
+    <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#0b1736] text-base font-bold text-white shadow-[0_4px_10px_rgba(11,23,54,0.3)]">
       {n}
     </span>
   );

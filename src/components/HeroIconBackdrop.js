@@ -28,7 +28,7 @@ const items = [
   { Icon: Flower2,       top: 56, left: 10, size: 44, tone: "green", dur: 9,  d: 1.1, hideSm: true },
 ];
 
-const tones = { blue: "text-app-primary", green: "text-green-600" };
+const tones = { blue: "text-slate-500", green: "text-slate-500" };
 
 export function HeroIconBackdrop() {
   return (
@@ -36,7 +36,7 @@ export function HeroIconBackdrop() {
       {items.map(({ Icon, top, left, size, tone, dur, d = 0, hideSm }, i) => (
         <span
           key={i}
-          className={`float-slow absolute opacity-[0.10] ${tones[tone]} ${hideSm ? "hidden sm:block" : ""}`}
+          className={`float-slow absolute opacity-[0.13] ${tones[tone]} ${hideSm ? "hidden sm:block" : ""}`}
           style={{ top: `${top}%`, left: `${left}%`, animationDuration: `${dur}s`, animationDelay: `${d}s` }}
         >
           <Icon size={size} strokeWidth={1.5} />

@@ -6,7 +6,8 @@ import { MentorGrid } from "@/components/page-sections";
 import { HeroIconBackdrop } from "@/components/HeroIconBackdrop";
 import { Reveal } from "@/components/Reveal";
 import { Eyebrow, GButton, GCard, Hl } from "@/components/gs-ui";
-import { getCategories, getMentors } from "@/features/catalog/server/service";
+import { getCategories, getMentors, loadOrFallback } from "@/features/catalog/server/service";
+import { DbNotice } from "@/components/DbNotice";
 import { MODE_OPTIONS, PRICE_OPTIONS, SORT_OPTIONS, filterAndSortMentors, languageOptions } from "@/lib/mentor-filters";
 import { AVAILABILITY_OPTIONS_PANEL, applyExtraFilters } from "@/lib/mentor-extra-filters";
 
@@ -39,9 +40,10 @@ export default async function MentorsPage({ searchParams }) {
   const filters = { language: one(sp.language), mode: one(sp.mode), price: one(sp.price), sort: one(sp.sort) };
   const availability = one(sp.availability) === "today" ? "today" : "";
 
-  const categories = await getCategories();
+  const [categories, catsDown] = await loadOrFallback(() => getCategories(), []);
   const category = categories.find((c) => c.slug === categorySlug);
-  const fetched = await getMentors({ category: category?.name, search: q || undefined, limit: 60 });
+  const [fetched, mentorsDown] = await loadOrFallback(() => getMentors({ category: category?.name, search: q || undefined, limit: 60 }), []);
+  const dbDown = catsDown || mentorsDown;
   const mentors = applyExtraFilters(filterAndSortMentors(fetched, filters), { availability });
 
   const fields = [
@@ -92,7 +94,9 @@ export default async function MentorsPage({ searchParams }) {
             <p className="mt-3 text-lg text-slate-600">Showing top matched verified professionals available for 1-on-1 guidance.</p>
           </Reveal>
           <div className="mt-8">
-            {mentors.length ? (
+            {dbDown ? (
+              <DbNotice />
+            ) : mentors.length ? (
               <MentorGrid items={mentors} variant="row" />
             ) : (
               <GCard className="flex flex-col items-center gap-3 px-6 py-12 text-center">

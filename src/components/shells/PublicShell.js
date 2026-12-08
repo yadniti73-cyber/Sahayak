@@ -9,7 +9,7 @@ export function PublicShell({
   return (
     <div
       id="top"
-      className={`relative flex min-h-screen flex-col bg-gradient-to-b from-white via-blue-50/40 to-green-50/40 text-app-text ${className}`}
+      className={`relative flex min-h-screen flex-col text-[#0b1736] ${className}`}
     >
       <a
         href="#main-content"

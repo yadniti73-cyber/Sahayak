@@ -1,4 +1,4 @@
-import { DashboardShell, ProgressBar, SectionHeading } from "@/components";
+import { DashboardShell, ProgressBar } from "@/components";
 import { MentorProfileSection } from "@/components/mentor-verification/MentorProfileSection";
 import { getCategories } from "@/features/catalog/server/service";
 import { getMentorApplication } from "@/features/mentor-verification/server/service";
@@ -16,14 +16,21 @@ export default async function MentorProfileEditPage() {
   });
 
   return (
-    <DashboardShell role="mentor" title="Profile & verification">
+    <DashboardShell
+      role="mentor"
+      title="Mentor KYC & Onboarding"
+      description="Apply to become a GuideShala Mentor in a few simple, verified steps."
+    >
       <div className="grid gap-6">
-        <SectionHeading
-          eyebrow="Verification"
-          title="Get verified to appear to seekers"
-          description="Fill in your details and upload your documents. Our team reviews every application, and only verified mentors are shown on GuideShala."
-        />
-        <div className="app-card max-w-md p-4">
+        <ol className="grid gap-2 rounded-2xl border border-slate-200/70 bg-[#e6f1fb] p-3 text-center text-sm font-semibold text-[#0f1f3d] shadow-sm sm:grid-cols-4 sm:text-lg">
+          {["1. Profile", "2. Expertise & Rate", "3. KYC Verification", "4. Bank Payout"].map((step, i) => (
+            <li key={step} className="flex flex-col items-center gap-1.5 rounded-xl px-2 py-2">
+              {step}
+              <span className={`h-3 w-3 rounded-full ${i < 3 ? "bg-[#4a6f9c]" : "bg-[#4a6f9c]"}`} aria-hidden="true" />
+            </li>
+          ))}
+        </ol>
+        <div className="app-card max-w-md !rounded-xl p-4">
           <div className="flex justify-between text-sm font-semibold">
             <span>Profile completion</span>
             <span>{strength.percent}%</span>
@@ -31,6 +38,9 @@ export default async function MentorProfileEditPage() {
           <div className="mt-2"><ProgressBar value={strength.percent} /></div>
         </div>
         <MentorProfileSection initial={application} categories={categories.map((c) => c.name)} />
+        <p className="rounded-lg bg-[#d3f0de] px-4 py-2 text-center text-sm font-semibold text-[#17623a]">
+          Your documents are only visible to the Admin KYC review team. Review takes up to 48 hours.
+        </p>
       </div>
     </DashboardShell>
   );

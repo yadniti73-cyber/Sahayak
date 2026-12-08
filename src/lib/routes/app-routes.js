@@ -23,14 +23,17 @@ export const APP_ROUTES = {
   mentorProfile: "/mentor/profile",
   mentorAnalytics: "/mentor/analytics",
   mentorSettings: "/mentor/settings",
+  mentorEarnings: "/mentor/earnings",
   admin: "/admin",
   adminUsers: "/admin/users",
   adminMentors: "/admin/mentors",
   adminCategories: "/admin/categories",
   adminBookings: "/admin/bookings",
+  adminEscrow: "/admin/escrow",
   adminReports: "/admin/reports",
   adminFeedback: "/admin/feedback",
   adminSettings: "/admin/settings",
+  adminMentorAcquisition: "/admin/mentor-acquisition",
 };
 
 export const ROLE_HOME_ROUTES = {
