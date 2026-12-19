@@ -1,4 +1,3 @@
-import { AlertTriangle, CalendarClock, CheckSquare, HandCoins } from "lucide-react";
 import { DashboardShell } from "@/components";
 import { MentorSessions } from "@/components/workspace/MentorSessions";
 import { StatTile } from "@/components/workspace/ui";
@@ -31,10 +30,10 @@ export default async function MentorBookingsPage() {
     >
       <div className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatTile label="Total Completed" value={`${completed} Sessions`} detail="All time" icon={CheckSquare} tone="blue" />
-          <StatTile label="Upcoming This Week" value={`${upcomingWeek} Sessions`} detail="Ready to go" icon={CalendarClock} tone="sky" />
-          <StatTile label="Pending Approval" value={`${pending} Requests`} detail="Needs response" icon={HandCoins} tone="amber" />
-          <StatTile label="Cancelled / Rejected" value={String(cancelled)} detail="In last 30 days" icon={AlertTriangle} tone="red" />
+          <StatTile label="Total Completed" value={`${completed} Sessions`} detail="All time" icon="CheckSquare" tone="blue" />
+          <StatTile label="Upcoming This Week" value={`${upcomingWeek} Sessions`} detail="Ready to go" icon="CalendarClock" tone="sky" />
+          <StatTile label="Pending Approval" value={`${pending} Requests`} detail="Needs response" icon="HandCoins" tone="amber" />
+          <StatTile label="Cancelled / Rejected" value={String(cancelled)} detail="In last 30 days" icon="AlertTriangle" tone="red" />
         </div>
         <MentorSessions items={items} />
       </div>

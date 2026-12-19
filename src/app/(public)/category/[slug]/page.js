@@ -156,7 +156,7 @@ export default async function CategoryDetailPage({ params, searchParams }) {
   }
 
   // Only verified mentors are returned.
-  const [all] = await loadOrFallback(() => getMentors({ category: category.name, limit: 60 }), []);
+  const [all, mentorsDown] = await loadOrFallback(() => getMentors({ category: category.name, limit: 60 }), []);
   const filters = {
     language: one(sp.language),
     price: one(sp.price),
@@ -235,7 +235,11 @@ export default async function CategoryDetailPage({ params, searchParams }) {
         </div>
       </section>
 
-      {all.length ? (
+      {mentorsDown ? (
+        <section className="pb-20 pt-6">
+          <div className="app-container"><DbNotice /></div>
+        </section>
+      ) : all.length ? (
         <section className="relative pb-16 pt-6">
           <div className="app-container relative">
             <MentorFilters

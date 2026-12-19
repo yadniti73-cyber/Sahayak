@@ -134,7 +134,7 @@ export function MentorCalendar({ items, todayKey }) {
       <Panel>
         <h2 className="text-lg font-bold">{selectedLabel}</h2>
         {selectedItems.length === 0 ? (
-          <p className="mt-3 text-sm text-app-muted">You're free this day. No sessions or requests.</p>
+          <p className="mt-3 text-sm text-app-muted">You&apos;re free this day. No sessions or requests.</p>
         ) : (
           <ul className="mt-4 grid gap-3">
             {selectedItems.map((item) => {
@@ -145,7 +145,7 @@ export function MentorCalendar({ items, todayKey }) {
                     <div className="min-w-0">
                       <p className="font-semibold text-app-text">{item.timeLabel} - {item.endTimeLabel}</p>
                       <p className="mt-0.5 text-sm text-app-muted">{item.seeker} · {modeLabel[item.mode] || item.mode}</p>
-                      {item.notes ? <p className="mt-1 text-sm text-app-text">"{item.notes}"</p> : null}
+                      {item.notes ? <p className="mt-1 text-sm text-app-text">&quot;{item.notes}&quot;</p> : null}
                     </div>
                     <Badge tone={tone}>{label}</Badge>
                   </div>

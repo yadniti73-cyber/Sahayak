@@ -67,7 +67,7 @@ export function MentorReviewActions({ profileId, status, verified }) {
             ))}
           </fieldset>
           <label className="mt-4 grid gap-2 text-sm font-semibold">
-            Note to mentor <span className="text-xs font-normal text-app-muted">(required for "request changes" and "reject")</span>
+            Note to mentor <span className="text-xs font-normal text-app-muted">(required for &quot;request changes&quot; and &quot;reject&quot;)</span>
             <textarea className="app-input min-h-24" value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
         </>
@@ -93,7 +93,7 @@ export function MentorReviewActions({ profileId, status, verified }) {
         )}
       </div>
       {canDecide && verified ? (
-        <p className="mt-3 text-xs text-app-muted">This mentor is already live. "Request changes" keeps their current profile visible; "Reject" hides it.</p>
+        <p className="mt-3 text-xs text-app-muted">This mentor is already live. &quot;Request changes&quot; keeps their current profile visible; &quot;Reject&quot; hides it.</p>
       ) : null}
     </Panel>
   );

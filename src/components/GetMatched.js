@@ -25,9 +25,9 @@ export function GetMatched({ domainCount = 0 }) {
   }
 
   const pills = [
-    [ShieldCheck, "100% verified experts"],
+    [ShieldCheck, "Verification status shown on profiles"],
     [Video, "Direct 1-on-1 sessions"],
-    [MessageSquareHeart, "Personal reply within 24 hours"],
+    [MessageSquareHeart, "Contact the GuideShala team"],
   ];
 
   return (
@@ -44,8 +44,7 @@ export function GetMatched({ domainCount = 0 }) {
         </h2>
         <p className="mt-3 text-lg leading-7 text-slate-700">
           {domainCount ? `We support ${domainCount} specialized domains. ` : ""}
-          Tell us what you need and our team will help match the right verified
-          expert.
+          Tell us what you need and our team can review your request.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <textarea

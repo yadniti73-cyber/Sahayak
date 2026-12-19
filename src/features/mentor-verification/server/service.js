@@ -4,6 +4,7 @@ import { connectMongo } from "@/server/db/mongo";
 import { User } from "@/server/models/user";
 import { MentorProfile } from "@/server/models/mentorProfile";
 import { MentorApplication } from "@/server/models/mentorApplication";
+import { PlatformSettings } from "@/server/models/platformSettings";
 import { MentorDocument } from "@/server/models/mentorDocument";
 import { Notification } from "@/server/models/notification";
 import {
@@ -316,6 +317,8 @@ export async function saveMentorApplication(userId, payload) {
 
 export async function submitMentorApplication(userId) {
   await connectMongo();
+  const platformSettings = await PlatformSettings.findOne({ key: "global" }, { mentorApplicationsEnabled: 1 }).lean();
+  if (platformSettings?.mentorApplicationsEnabled === false) throw new MentorVerificationError("Mentor applications are temporarily disabled.", 403);
   const user = await loadUser(userId);
   const { profile, app } = await ensureRecords(user);
 

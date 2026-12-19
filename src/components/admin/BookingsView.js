@@ -1,84 +1,49 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Ban, Clock, Download, Plus, Wallet } from "lucide-react";
-import { BOOKINGS } from "@/lib/admin-demo-data";
-import { Btn, ChipGroup, DataTable, KpiCard, KpiGrid, Panel, PersonCell, RowActions, SearchBox, SelectBox, StatusBadge, downloadCsv, showing, useAdminNotify } from "./AdminUi";
+import { useState } from "react";
+import { useAdminNotify, KpiCard, KpiGrid, Panel, Btn, StatusBadge } from "./AdminUi";
+import { AdminEmptyState } from "./AdminEmptyState";
 
-const TOTAL_BOOKINGS = 148;
-const CHIP_TO_STATUS = { Upcoming: "Upcoming", Completed: "Completed", Pending: "Awaiting Approval", Cancelled: "Cancelled", Disputed: "Disputed" };
+function display(value) {
+  if (value == null || value === "") return "—";
+  if (Array.isArray(value)) return value.join(", ") || "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
 
-export default function BookingsView() {
+export default function BookingsView({ bookings = [] }) {
   const notify = useAdminNotify();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("All Statuses");
-  const [range, setRange] = useState("Last 30 Days");
-
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return BOOKINGS.filter((b) => {
-      if (q && !`${b.id} ${b.seeker} ${b.mentor}`.toLowerCase().includes(q)) return false;
-      if (status === "All Statuses") return true;
-      return b.status === (CHIP_TO_STATUS[status] || status);
-    });
-  }, [query, status]);
-  const chipValue = Object.keys(CHIP_TO_STATUS).includes(status) ? status : "";
-
-  function actionFor(b) {
-    switch (b.status) {
-      case "Ongoing":
-        return <Btn variant="primary" onClick={() => notify("Live session rooms are not connected yet.")}>Join Live</Btn>;
-      case "Completed":
-        return <Btn variant="primary" onClick={() => notify("Payout release is not connected to a backend yet.")}>Release Payout</Btn>;
-      case "Awaiting Approval":
-        return <Btn onClick={() => notify("Booking requests are not connected to a backend yet.")}>View Request</Btn>;
-      case "Disputed":
-        return <Btn href="/admin/escrow" variant="outlineRed">Review Dispute</Btn>;
-      default:
-        return <Btn onClick={() => notify("Booking details are not connected to a backend yet.")}>View Details</Btn>;
-    }
+  const [rows, setRows] = useState(bookings);
+  async function changeStatus(booking) {
+    const status = window.prompt("Enter booking status", booking.status);
+    if (!status || status.toUpperCase() === booking.status) return;
+    const response = await fetch(`/api/admin/bookings/${booking.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: status.toUpperCase() }) });
+    const result = await response.json();
+    if (!response.ok) return notify(result.message || "Unable to update booking.");
+    setRows((items) => items.map((item) => item.id === booking.id ? { ...item, status: result.data.booking.status } : item));
+    notify("Booking updated.");
   }
-
-  const columns = [
-    { label: "Booking ID", render: (b) => <span className="font-medium text-slate-900">{b.id}</span> },
-    { label: "Seeker", render: (b) => <PersonCell name={b.seeker} size="sm" /> },
-    { label: "Mentor", render: (b) => <PersonCell name={b.mentor} sub={b.domain} size="sm" /> },
-    { label: "Date & Time", render: (b) => b.when },
-    { label: "Amount", render: (b) => `${b.amount} INR` },
-    { label: "Status", render: (b) => <StatusBadge status={b.status} /> },
-    { label: "Actions", className: "text-right", render: (b) => <RowActions>{actionFor(b)}</RowActions> },
-  ];
-
+  async function remove(booking) {
+    if (!window.confirm("Delete this booking permanently?")) return;
+    const response = await fetch(`/api/admin/bookings/${booking.id}`, { method: "DELETE" });
+    const result = await response.json();
+    if (!response.ok) return notify(result.message || "Unable to delete booking.");
+    setRows((items) => items.filter((item) => item.id !== booking.id));
+    notify("Booking deleted.");
+  }
+  const requested = rows.filter((booking) => booking.status === "REQUESTED").length;
+  if (!rows.length) return <><KpiGrid><KpiCard label="Stored bookings" value="0" /><KpiCard label="Awaiting response" value="0" /><KpiCard label="Payments" value="Coming soon" /></KpiGrid><AdminEmptyState title="Bookings" /></>;
+  const columns = Object.keys(bookings[0]);
   return (
     <>
-      <KpiGrid>
-        <KpiCard label="Total Bookings" value={TOTAL_BOOKINGS} sub="+12 today" subAs="pill" subTone="blue" icon={Wallet} tint="blue" />
-        <KpiCard label="Today's Sessions" value={8} sub="4 ongoing, 4 upcoming" subAs="pill" subTone="teal" icon={Clock} tint="teal" />
-        <KpiCard label="Pending Approval" value={3} sub="Awaiting response" subAs="pill" subTone="amber" icon={Clock} tint="amber" />
-        <KpiCard label="Disputed / Cancelled" value={2} sub="Action required" subAs="pill" subTone="red" icon={Ban} tint="red" />
-      </KpiGrid>
-
-      <div className="flex flex-wrap justify-end gap-3">
-        <Btn
-          className="h-11"
-          onClick={() => downloadCsv("bookings.csv", ["Booking ID", "Seeker", "Mentor", "Domain", "Date & Time", "Amount (INR)", "Status"], rows.map((b) => [b.id, b.seeker, b.mentor, b.domain, b.when, b.amount, b.status]))}
-        >
-          <Download size={18} aria-hidden="true" /> Export CSV
-        </Btn>
-        <Btn variant="teal" className="h-11" onClick={() => notify("Creating bookings is not connected to a backend yet.")}>
-          <Plus size={18} aria-hidden="true" /> Create New Booking
-        </Btn>
-      </div>
-
-      <Panel>
-        <div className="flex flex-wrap items-center gap-3 p-5">
-          <SearchBox value={query} onChange={setQuery} placeholder="Search by Booking ID, user, or mentor name..." className="min-w-[220px] flex-1" />
-          <SelectBox label="Status" value={status} onChange={setStatus} options={["All Statuses", "Upcoming", "Ongoing", "Completed", "Pending", "Cancelled", "Disputed"]} className="w-48" />
-          <ChipGroup label="Quick status filter" options={Object.keys(CHIP_TO_STATUS)} value={chipValue} onChange={(v) => setStatus(v || "All Statuses")} />
-          <SelectBox label="Date range" value={range} onChange={setRange} options={["Last 7 Days", "Last 30 Days", "Last 90 Days"]} className="w-44" />
-        </div>
-        <DataTable columns={columns} rows={rows} rowKey={(b) => b.id} footer={showing(rows.length, rows.length === BOOKINGS.length ? TOTAL_BOOKINGS : rows.length)} />
-      </Panel>
+      <KpiGrid><KpiCard label="Stored bookings" value={rows.length} /><KpiCard label="Awaiting response" value={requested} /><KpiCard label="Income" value="Coming soon" sub="Payment amounts are not shown" /></KpiGrid>
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <h2 className="px-5 py-4 text-lg font-semibold text-slate-900">Stored bookings</h2>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead><tr className="bg-slate-50">{columns.map((key) => <th key={key} className="px-5 py-3 font-semibold capitalize text-slate-700">{key.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)}</th>)}<th className="px-5 py-3">Manage</th></tr></thead>
+        <tbody className="divide-y divide-slate-200">{rows.map((booking, index) => <tr key={booking.id || index}>{columns.map((key) => <td key={key} className="px-5 py-3 text-slate-700">{key === "status" ? <StatusBadge status={booking.status} /> : key === "price" ? "Coming soon" : display(booking[key])}</td>)}<td className="flex gap-2 px-5 py-3"><Btn size="sm" onClick={() => changeStatus(booking)}>Edit</Btn><Btn size="sm" variant="outlineRed" onClick={() => remove(booking)}>Delete</Btn></td></tr>)}</tbody>
+      </table></div>
+    </section>
     </>
   );
 }

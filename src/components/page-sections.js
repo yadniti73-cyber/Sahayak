@@ -1,24 +1,10 @@
-import { Bell, CalendarDays, CheckCircle2, Heart, ShieldCheck, TrendingUp, Users } from "lucide-react";
-import { categories, mentors } from "@/lib/frontend-data";
-import { Badge, ButtonLink, CheckItem, Panel, ProgressBar, SectionHeading, StatCard } from "./app-primitives";
-import { BookingCard, CategoryCard, MentorCard, SimpleTable } from "./domain-cards";
+import { Bell, CalendarDays, CheckCircle2, Heart, TrendingUp } from "lucide-react";
+import { ButtonLink, CheckItem, Panel, ProgressBar, StatCard } from "./app-primitives";
+import { BookingCard, MentorCard } from "./domain-cards";
 import { Reveal } from "./Reveal";
 
-export function PublicPageIntro({ eyebrow, title, description, children }) {
-  return (
-    <section className="relative overflow-hidden border-b border-slate-200/60 py-12">
-      <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 animate-float-slow rounded-full bg-blue-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-20 right-0 h-64 w-64 animate-float-slow rounded-full bg-green-200/40 blur-3xl [animation-delay:2s]" />
-      <div className="app-container relative">
-        <SectionHeading as="h1" eyebrow={eyebrow} title={title} description={description} />
-        {children ? <Reveal delay={150} className="mt-8">{children}</Reveal> : null}
-      </div>
-    </section>
-  );
-}
-
 // variant "row": one wide card per line (Find Mentors). "tile": three across (category pages).
-export function MentorGrid({ items = mentors, variant = "default" }) {
+export function MentorGrid({ items = [], variant = "default" }) {
   const layout =
     variant === "row"
       ? "grid gap-5"
@@ -30,18 +16,6 @@ export function MentorGrid({ items = mentors, variant = "default" }) {
       {items.map((mentor, i) => (
         <Reveal key={mentor.slug} delay={variant === "tile" ? (i % 3) * 100 : (i % 2) * 100}>
           <MentorCard mentor={mentor} variant={variant} />
-        </Reveal>
-      ))}
-    </div>
-  );
-}
-
-export function CategoryGrid({ items = categories }) {
-  return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {items.map((category, i) => (
-        <Reveal key={category.slug} delay={(i % 4) * 80}>
-          <CategoryCard category={category} />
         </Reveal>
       ))}
     </div>
@@ -150,55 +124,6 @@ export function MentorWorkspaceOverview({ data }) {
           </div>
         </section>
       </div>
-    </div>
-  );
-}
-
-export function AdminOverview({ data }) {
-  const { stats, rows } = data;
-
-  return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 md:grid-cols-4">
-        <StatCard label="Registered users" value={stats.users} detail={`+${stats.signupsToday} today`} icon={Users} />
-        <StatCard label="Verified mentors" value={stats.verifiedMentors} detail={`${stats.pendingMentors} waiting`} icon={ShieldCheck} />
-        <StatCard label="Upcoming sessions" value={stats.upcomingConfirmed} detail={`${stats.totalBookings} bookings in total`} icon={CalendarDays} />
-        <StatCard label="Pending requests" value={stats.pendingRequests} detail="Awaiting mentor response" icon={Bell} />
-      </div>
-      <SimpleTable headers={["Area", "Volume", "Status"]} rows={rows} />
-    </div>
-  );
-}
-
-export function FilterStrip() {
-  return (
-    <div className="app-card grid gap-3 p-4 md:grid-cols-5">
-      {["Category", "City", "Language", "Mode", "Sort"].map((label) => (
-        <label key={label} className="grid gap-1 text-xs font-semibold text-app-muted">
-          {label}
-          <select className="app-input py-2">
-            <option>{label === "Sort" ? "Recommended" : `All ${label.toLowerCase()}`}</option>
-          </select>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-export function StatusList({ items }) {
-  return (
-    <div className="grid gap-3">
-      {items.map(([title, detail, tone]) => (
-        <Panel key={title}>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-semibold">{title}</p>
-              <p className="mt-1 text-sm text-app-muted">{detail}</p>
-            </div>
-            <Badge tone={tone}>{tone}</Badge>
-          </div>
-        </Panel>
-      ))}
     </div>
   );
 }

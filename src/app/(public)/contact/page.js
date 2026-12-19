@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components";
 import { ContactForm } from "@/components/ContactForm";
+import { FeedbackForm } from "@/components/FeedbackForm";
 import { HeroIconBackdrop } from "@/components/HeroIconBackdrop";
 import { Section } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
@@ -226,6 +227,7 @@ export default async function ContactPage({ searchParams }) {
           ))}
         </div>
       </Section>
+      <FeedbackForm />
     </PublicShell>
   );
 }

@@ -60,7 +60,7 @@ function ProfileView({ app, onEdit }) {
                 <Pencil size={16} aria-hidden="true" /> Edit profile
               </button>
             ) : (
-              <p className="max-w-xs text-sm text-app-muted">Your application is under review, so it can't be edited right now.</p>
+              <p className="max-w-xs text-sm text-app-muted">Your application is under review, so it can&apos;t be edited right now.</p>
             )}
           </div>
 

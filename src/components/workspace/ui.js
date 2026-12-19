@@ -1,10 +1,14 @@
 "use client";
 
+import { AlertTriangle, CalendarClock, CheckSquare, HandCoins } from "lucide-react";
 import { useId } from "react";
 
 /** Shared building blocks for the mentor/admin workspace pages (tiles, cards, pills, toggles). */
 
-export function StatTile({ label, value, detail, icon: Icon, tone = "blue", valueClass = "" }) {
+const statIcons = { AlertTriangle, CalendarClock, CheckSquare, HandCoins };
+
+export function StatTile({ label, value, detail, icon, tone = "blue", valueClass = "" }) {
+  const Icon = typeof icon === "string" ? statIcons[icon] : icon;
   const tones = {
     blue: "bg-[#dbe6fb] text-[#2f55b8]",
     sky: "bg-[#cfeaf5] text-[#2a7b9b]",

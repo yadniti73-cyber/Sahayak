@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, Bell, BookOpen, CalendarDays, Home, LogOut, Menu, MessageSquareText, Scale, Search, Settings, ShieldCheck, UserPlus, Users, X } from "lucide-react";
@@ -90,6 +90,10 @@ export function AdminShell({ title, description, showSearch = false, children })
   const router = useRouter();
   const { user, loading: authLoading, clearUser } = useAuth();
   const [drawer, setDrawer] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const notificationPanelRef = useRef(null);
 
   // Longest matching href wins, so /admin does not light up on every admin page.
   const activeHref = items
@@ -99,7 +103,47 @@ export function AdminShell({ title, description, showSearch = false, children })
 
   useEffect(() => {
     setDrawer(false);
+    setNotificationsOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+    setNotificationsLoading(true);
+    fetch("/api/notifications?limit=20", { credentials: "same-origin" })
+      .then((response) => response.json())
+      .then((result) => { if (active && result.success) setNotifications(result.data?.notifications || []); })
+      .catch(() => {})
+      .finally(() => { if (active) setNotificationsLoading(false); });
+    return () => { active = false; };
+  }, [user, notificationsOpen]);
+
+  useEffect(() => {
+    if (!notificationsOpen) return undefined;
+    function closeOnOutsideClick(event) {
+      if (!notificationPanelRef.current?.contains(event.target)) setNotificationsOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setNotificationsOpen(false);
+    }
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [notificationsOpen]);
+
+  async function openNotification(notification) {
+    if (!notification.read) {
+      setNotifications((current) => current.map((item) => item._id === notification._id ? { ...item, read: true } : item));
+      fetch(`/api/notifications/${notification._id}/read`, { method: "PATCH", credentials: "same-origin" }).catch(() => {});
+    }
+    setNotificationsOpen(false);
+    if (notification.link) router.push(notification.link);
+  }
+
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   useEffect(() => {
     document.body.style.overflow = drawer ? "hidden" : "";
@@ -158,10 +202,22 @@ export function AdminShell({ title, description, showSearch = false, children })
                   </label>
                 ) : null}
                 <div className="ml-auto flex items-center gap-3">
-                  <button type="button" aria-label="Notifications" className="relative rounded-lg border border-slate-300 bg-white p-2.5 text-slate-700 transition hover:bg-slate-50">
-                    <Bell size={19} aria-hidden="true" />
-                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" aria-hidden="true" />
-                  </button>
+                  <div className="relative" ref={notificationPanelRef}>
+                    <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`} aria-expanded={notificationsOpen} aria-haspopup="dialog" className="relative rounded-lg border border-slate-300 bg-white p-2.5 text-slate-700 transition hover:bg-slate-50">
+                      <Bell size={19} aria-hidden="true" />
+                      {unreadCount ? <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unreadCount > 9 ? "9+" : unreadCount}</span> : null}
+                    </button>
+                    {notificationsOpen ? (
+                      <section role="dialog" aria-label="Notifications" className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 className="font-semibold text-[#0b1736]">Notifications</h2>{unreadCount ? <span className="text-xs font-medium text-emerald-700">{unreadCount} new</span> : null}</div>
+                        <div className="max-h-96 overflow-y-auto">
+                          {notificationsLoading ? <p className="px-4 py-8 text-center text-sm text-slate-500">Loading notifications…</p> : null}
+                          {!notificationsLoading && !notifications.length ? <div className="px-5 py-9 text-center"><Bell size={22} className="mx-auto text-slate-300" aria-hidden="true" /><p className="mt-2 text-sm font-semibold text-slate-700">You’re all caught up</p><p className="mt-1 text-xs text-slate-500">New booking and account updates will show up here.</p></div> : null}
+                          {!notificationsLoading ? notifications.map((notification) => <button key={notification._id} type="button" onClick={() => openNotification(notification)} className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 ${notification.read ? "" : "bg-emerald-50/50"}`}><span className="flex items-start gap-2">{!notification.read ? <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600" aria-label="Unread" /> : <span className="w-2 shrink-0" />}<span className="min-w-0"><span className="block text-sm font-semibold text-slate-800">{notification.title}</span><span className="mt-0.5 block text-xs leading-5 text-slate-600">{notification.message}</span><span className="mt-1 block text-[11px] text-slate-400">{new Date(notification.createdAt).toLocaleString()}</span></span></span></button>) : null}
+                        </div>
+                      </section>
+                    ) : null}
+                  </div>
                   <PersonAvatar name={fullName} src={user?.pictureUrl} />
                 </div>
               </div>

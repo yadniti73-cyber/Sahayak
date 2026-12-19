@@ -48,14 +48,14 @@ const assurances = [
 
 function MentorCard({ m }) {
   return (
-    <div className={`flex gap-5 rounded-2xl border border-white bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,0.12)] sm:p-5 ${m.className || ""}`}>
+    <div className={`flex flex-col gap-4 rounded-2xl border border-white bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,0.12)] sm:flex-row sm:gap-5 sm:p-5 ${m.className || ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={m.photo}
         alt={m.name}
         width={170}
         height={190}
-        className="h-[170px] w-[140px] shrink-0 rounded-xl object-cover sm:h-[190px] sm:w-[165px]"
+        className="h-[190px] w-full shrink-0 rounded-xl object-cover sm:w-[165px]"
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
@@ -108,16 +108,16 @@ export function Hero() {
       <HeroIconBackdrop />
       <div className="pointer-events-none absolute -right-24 top-10 h-[28rem] w-[28rem] rounded-full bg-blue-300/30 blur-3xl float-slow" />
 
-      <div className="relative mx-auto grid w-full max-w-[1500px] items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-12 lg:py-24">
+      <div className="relative mx-auto grid w-full max-w-[1500px] items-center gap-10 px-4 py-10 sm:gap-12 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:px-12 lg:py-24">
         <div>
           <Reveal>
-            <h1 className="max-w-3xl font-display text-5xl font-bold leading-[1.1] text-[#0b1736] sm:text-6xl xl:text-[4.25rem]">
+            <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.1] text-[#0b1736] sm:text-6xl xl:text-[4.25rem]">
               Guidance That Shapes Your Future
             </h1>
           </Reveal>
 
           <Reveal delay={100}>
-            <p className="mt-6 max-w-2xl text-xl leading-9 text-[#0b1736]">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-[#0b1736] sm:mt-6 sm:text-xl sm:leading-9">
               Whether you are a student, farmer, entrepreneur, parent, artist, or professional, find someone who understands your journey.
             </p>
           </Reveal>
@@ -133,7 +133,7 @@ export function Hero() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={'Search: "Daily Farming", "Coding Mock Interview", "Startup Legal"...'}
-                className="w-full bg-transparent px-4 text-lg text-[#0b1736] outline-none placeholder:text-slate-500"
+                className="min-w-0 w-full bg-transparent px-2 text-sm text-[#0b1736] outline-none placeholder:text-slate-500 sm:px-4 sm:text-lg"
               />
             </form>
             <div className="mt-4 flex flex-wrap gap-3">

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "GuideShala — Find trusted guidance",
+  "short_name": "GuideShala",
+  "description": "Discover verified mentors and manage your mentorship journey.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f2ef",
+  "theme_color": "#0b1736",
+  "icons": [
+    { "src": "/guideshala-logo-180-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "/guideshala-logo-512-transparent.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

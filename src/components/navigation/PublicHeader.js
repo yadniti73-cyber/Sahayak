@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, Search, X } from "lucide-react";
-import { categories } from "@/lib/frontend-data";
 import { ROLE_HOME_ROUTES } from "@/lib/routes";
 import { Avatar } from "../app-primitives";
 import { GLogo } from "../GLogo";
@@ -13,6 +12,18 @@ const links = [
   { label: "Find Mentors", href: "/mentors" },
   { label: "How it works", href: "/how-it-works" },
   { label: "About us", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
+
+const featuredCategories = [
+  { name: "Career", slug: "career" },
+  { name: "Education", slug: "education" },
+  { name: "Health", slug: "health" },
+  { name: "Agriculture", slug: "agriculture" },
+  { name: "Business", slug: "business" },
+  { name: "Legal", slug: "legal" },
+  { name: "Parenting", slug: "parenting" },
+  { name: "Technology", slug: "technology" },
 ];
 
 export function PublicHeader({ children, className = "" }) {
@@ -22,6 +33,7 @@ export function PublicHeader({ children, className = "" }) {
   const [open, setOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const categories = featuredCategories;
   const catRef = useRef(null);
 
   useEffect(() => {
@@ -82,7 +94,7 @@ export function PublicHeader({ children, className = "" }) {
     <header
       className={`sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur ${className}`}
     >
-      <div className="mx-auto flex min-h-[72px] w-full max-w-[1400px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[80px] w-full items-center gap-4 px-4 sm:px-6 lg:gap-5 lg:px-[4%]">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
@@ -96,7 +108,7 @@ export function PublicHeader({ children, className = "" }) {
 
         <form
           onSubmit={onSearch}
-          className="hidden min-w-[220px] max-w-[330px] flex-1 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500 transition focus-within:border-emerald-500 focus-within:bg-white xl:flex"
+          className="hidden min-w-[180px] max-w-[330px] flex-[1_1_260px] items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500 transition focus-within:border-emerald-500 focus-within:bg-white 2xl:flex"
         >
           <Search size={18} aria-hidden="true" />
           <input
@@ -109,9 +121,10 @@ export function PublicHeader({ children, className = "" }) {
         </form>
 
         <nav
-          className="ml-auto hidden items-center gap-1 lg:flex"
+          className="ml-auto hidden shrink-0 items-center gap-1 whitespace-nowrap 2xl:flex"
           aria-label="Primary navigation"
         >
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={linkCls(pathname === "/")}>Home</Link>
           <div className="relative" ref={catRef}>
             <button
               type="button"
@@ -162,7 +175,7 @@ export function PublicHeader({ children, className = "" }) {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-2 lg:border-l lg:border-slate-200 lg:pl-4">
+        <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap lg:ml-2 lg:border-l lg:border-slate-200 lg:pl-4">
           {user ? (
             <Link href={homeHref} title={`${user.firstName} ${user.lastName}`}>
               <Avatar
@@ -178,13 +191,13 @@ export function PublicHeader({ children, className = "" }) {
             <>
               <Link
                 href="/login"
-                className="hidden rounded-lg px-3 py-2 text-[15px] font-medium text-[#0b1736] transition hover:text-emerald-700 sm:inline-flex"
+                className="hidden px-3 py-2.5 text-[15px] font-medium text-[#0b1736] transition hover:text-emerald-700 2xl:inline-flex"
               >
                 Login
               </Link>
               <Link
                 href="/register?role=mentor"
-                className="hidden rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-medium text-[#0b1736] transition hover:border-[#0b1736] md:inline-flex"
+                className="hidden rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] font-medium text-[#0b1736] transition hover:border-[#0b1736] 2xl:inline-flex"
               >
                 Join as guide
               </Link>
@@ -192,7 +205,7 @@ export function PublicHeader({ children, className = "" }) {
           )}
           <Link
             href="/mentors"
-            className="hidden items-center gap-2 rounded-xl bg-[#0b1736] px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-[#15275a] sm:inline-flex"
+            className="hidden min-h-[54px] items-center gap-2 rounded-xl bg-[#0b1736] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#15275a] 2xl:inline-flex"
           >
             Find an Expert <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -202,7 +215,7 @@ export function PublicHeader({ children, className = "" }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="rounded-lg border border-slate-200 bg-white p-2 text-[#0b1736] transition hover:bg-slate-50 lg:hidden"
+            className="rounded-lg border border-slate-200 bg-white p-2 text-[#0b1736] transition hover:bg-slate-50 2xl:hidden"
           >
             {open ? (
               <X size={20} aria-hidden="true" />
@@ -216,7 +229,7 @@ export function PublicHeader({ children, className = "" }) {
       {/* Mobile menu */}
       <div
         id="mobile-menu"
-        className={`absolute inset-x-0 top-full max-h-[80vh] origin-top overflow-y-auto border-t border-slate-200 bg-white shadow-soft transition duration-300 lg:hidden ${
+        className={`absolute inset-x-0 top-full max-h-[80vh] origin-top overflow-y-auto border-t border-slate-200 bg-white shadow-soft transition duration-300 2xl:hidden ${
           open
             ? "visible translate-y-0 opacity-100"
             : "invisible -translate-y-2 opacity-0"
@@ -237,6 +250,7 @@ export function PublicHeader({ children, className = "" }) {
             />
           </form>
           <nav className="grid gap-1" aria-label="Mobile navigation">
+            <Link href="/" className={`${linkCls(pathname === "/")} py-3`}>Home</Link>
             <Link
               href="/categories"
               className={`${linkCls(pathname.startsWith("/categor"))} py-3`}

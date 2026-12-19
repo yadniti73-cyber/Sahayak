@@ -68,7 +68,7 @@ function BookingRow({ item, onDone }) {
             {item.dateLabel}, {item.timeLabel} - {item.endTimeLabel} · {modeLabel[item.mode] || item.mode}
             {item.price ? ` · ${item.price}` : ""}
           </p>
-          {item.notes ? <p className="mt-2 text-sm text-app-text">"{item.notes}"</p> : null}
+          {item.notes ? <p className="mt-2 text-sm text-app-text">&quot;{item.notes}&quot;</p> : null}
         </div>
         <Badge tone={tone}>{label}</Badge>
       </div>
@@ -141,7 +141,7 @@ function BookingRow({ item, onDone }) {
       {panel === "later" ? (
         <form onSubmit={submitLater} className="mt-4 grid gap-3 rounded-lg bg-slate-50 p-4">
           <p className="text-sm text-app-muted">
-            Can't confirm this slot? Suggest another time, or leave the date empty to tell the seeker you'll schedule it later.
+            Can&apos;t confirm this slot? Suggest another time, or leave the date empty to tell the seeker you&apos;ll schedule it later.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1.5 text-sm font-semibold">

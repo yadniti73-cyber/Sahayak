@@ -6,6 +6,7 @@ import { createBooking, findBookingById, findBookingsForUser, updateBooking } fr
 import { createBookingEvent } from "@/server/repositories/bookingEvents";
 import { createNotification } from "@/server/repositories/notifications";
 import { DEFAULT_TZ, formatDayLabel, formatTimeOnly, fullName } from "@/server/dashboard/view-models";
+import { PlatformSettings } from "@/server/models/platformSettings";
 
 const createBookingSchema = z.object({
   mentorProfileId: z.string().min(1),
@@ -46,6 +47,8 @@ function whenLabel(booking, tz) {
 export async function createBookingRequest(seekerId, payload) {
   const parsed = createBookingSchema.parse(payload);
   await connectMongo();
+  const platformSettings = await PlatformSettings.findOne({ key: "global" }, { bookingsEnabled: 1 }).lean();
+  if (platformSettings?.bookingsEnabled === false) throw new Error("New bookings are temporarily disabled.");
 
   const mentorProfile = await findMentorById(parsed.mentorProfileId);
   if (!mentorProfile || !mentorProfile.active || !mentorProfile.verified) {

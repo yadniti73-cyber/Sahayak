@@ -5,7 +5,6 @@ import mongoose from "mongoose";
 import { connectMongo } from "@/server/db/mongo";
 import { Booking } from "@/server/models/booking";
 import { Category } from "@/server/models/category";
-import { ensureDefaultCategories } from "@/server/repositories/categories";
 import { Favorite } from "@/server/models/favorite";
 import { MentorApplication } from "@/server/models/mentorApplication";
 import { MentorProfile } from "@/server/models/mentorProfile";
@@ -291,6 +290,11 @@ export async function getAdminOverview() {
 export async function getAdminUsers({ limit = 100 } = {}) {
   await connectMongo();
   const [total, users] = await Promise.all([User.countDocuments({}), User.find({}).sort({ createdAt: -1 }).limit(limit).lean()]);
+  const ids = users.map((u) => u._id);
+  const bookingCounts = ids.length
+    ? await Booking.aggregate([{ $match: { seekerId: { $in: ids } } }, { $group: { _id: "$seekerId", count: { $sum: 1 } } }])
+    : [];
+  const bookingsById = new Map(bookingCounts.map((b) => [String(b._id), b.count]));
   return {
     total,
     rows: users.map((u) => ({
@@ -300,6 +304,7 @@ export async function getAdminUsers({ limit = 100 } = {}) {
       role: u.role || "SEEKER",
       status: u.status || "ACTIVE",
       joined: formatDate(u.createdAt),
+      sessions: bookingsById.get(String(u._id)) || 0,
     })),
   };
 }
@@ -307,14 +312,29 @@ export async function getAdminUsers({ limit = 100 } = {}) {
 export async function getAdminMentors({ limit = 100 } = {}) {
   await connectMongo();
   const profiles = await MentorProfile.find({}).sort({ verified: 1, createdAt: -1 }).limit(limit).lean();
+  if (!profiles.length) return [];
+  const userIds = profiles.map((p) => p.userId);
+  const [users, bookingCounts] = await Promise.all([
+    User.find({ _id: { $in: userIds } }, { email: 1, status: 1, createdAt: 1 }).lean(),
+    Booking.aggregate([{ $match: { mentorId: { $in: userIds } } }, { $group: { _id: "$mentorId", count: { $sum: 1 } } }]),
+  ]);
+  const usersById = new Map(users.map((u) => [String(u._id), u]));
+  const bookingsById = new Map(bookingCounts.map((b) => [String(b._id), b.count]));
   return profiles.map((p) => ({
     id: String(p._id),
+    userId: String(p.userId),
     name: p.name,
+    email: usersById.get(String(p.userId))?.email || "",
     headline: p.headline || "",
     category: p.category,
     city: p.city || "",
+    price: p.price || "",
+    availability: p.availability || "",
     verified: Boolean(p.verified),
     active: Boolean(p.active),
+    rating: p.reviewsCount ? Number(p.rating || 0).toFixed(1) : "—",
+    sessions: bookingsById.get(String(p.userId)) || 0,
+    added: formatDate(p.createdAt),
   }));
 }
 
@@ -326,7 +346,6 @@ export async function getAdminBookings({ limit = 50 } = {}) {
 
 export async function getAdminCategories() {
   await connectMongo();
-  await ensureDefaultCategories();
   const [categories, mentorCounts] = await Promise.all([
     Category.find({ active: true }).sort({ name: 1 }).lean(),
     MentorProfile.aggregate([{ $match: { active: true, verified: true } }, { $group: { _id: { $toLower: "$category" }, n: { $sum: 1 } } }]),

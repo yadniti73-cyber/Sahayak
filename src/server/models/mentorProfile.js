@@ -23,6 +23,13 @@ const MentorProfileSchema = new mongoose.Schema(
     languages: [{ type: String }],
     bio: { type: String, default: "" },
     specializations: [{ type: String }],
+    preferences: {
+      sameDay: { type: Boolean, default: false },
+      vacation: { type: Boolean, default: false },
+      sms: { type: Boolean, default: false },
+      digest: { type: Boolean, default: false },
+      twoFactor: { type: Boolean, default: false },
+    },
     active: { type: Boolean, default: true },
     createdAt: { type: Date, default: () => new Date() },
     updatedAt: { type: Date, default: () => new Date() },

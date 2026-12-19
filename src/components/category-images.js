@@ -1,4 +1,4 @@
-// One Unsplash image per category icon name (the `icon` field in frontend-data).
+// Illustrative category artwork; labels and counts are always loaded from MongoDB.
 // Paste the image URL from Unsplash: open a photo, right-click the image, "Copy image address".
 // Add ?auto=format&fit=crop&w=700&q=70 to keep it small.
 // Empty entries fall back to a blue/green gradient with the icon.

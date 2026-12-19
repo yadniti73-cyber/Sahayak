@@ -86,7 +86,7 @@ export function RequestGuidanceForm({ mentorId, mentorSlug, defaultMode = "VIDEO
         <p className="flex items-center gap-2 font-semibold">
           <CheckCircle2 size={18} aria-hidden="true" /> Request sent
         </p>
-        <p>The guide will confirm or suggest another time. You'll be notified here.</p>
+        <p>The guide will confirm or suggest another time. You&apos;ll be notified here.</p>
         <Link href="/dashboard/bookings" className="font-semibold text-app-primary hover:underline">
           View my bookings
         </Link>

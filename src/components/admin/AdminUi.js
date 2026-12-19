@@ -1,12 +1,20 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Bell, CalendarDays, ShieldCheck, Users, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { ChevronDown, MoreHorizontal, Search, Star } from "lucide-react";
 
 export const cn = (...parts) => parts.filter(Boolean).join(" ");
 
-/* ---------- toast (demo actions that are not wired to a backend yet) ---------- */
+/* ---------- admin notifications ---------- */
 const NotifyContext = createContext(() => {});
 export function useAdminNotify() {
   return useContext(NotifyContext);
@@ -25,9 +33,14 @@ export function AdminNotifyProvider({ children }) {
   return (
     <NotifyContext.Provider value={notify}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 px-4">
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 px-4"
+      >
         {message ? (
-          <div className="pointer-events-auto rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">{message}</div>
+          <div className="pointer-events-auto rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+            {message}
+          </div>
         ) : null}
       </div>
     </NotifyContext.Provider>
@@ -51,23 +64,46 @@ function hash(text) {
 }
 
 export function initialsOf(name) {
-  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   const first = parts[0] ? parts[0][0] : "";
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
   return (first + last).toUpperCase() || "?";
 }
 
-const AVATAR_SIZES = { xs: "h-6 w-6 text-[10px]", sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-12 w-12 text-base" };
+const AVATAR_SIZES = {
+  xs: "h-6 w-6 text-[10px]",
+  sm: "h-8 w-8 text-xs",
+  md: "h-10 w-10 text-sm",
+  lg: "h-12 w-12 text-base",
+};
 
 export function PersonAvatar({ name, src, size = "md", className = "" }) {
   if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={name || ""} className={cn("shrink-0 rounded-full object-cover", AVATAR_SIZES[size], className)} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={src}
+        alt={name || ""}
+        className={cn(
+          "shrink-0 rounded-full object-cover",
+          AVATAR_SIZES[size],
+          className,
+        )}
+      />
+    );
   }
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-bold text-white", AVATAR_TONES[hash(name) % AVATAR_TONES.length], AVATAR_SIZES[size], className)}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-bold text-white",
+        AVATAR_TONES[hash(name) % AVATAR_TONES.length],
+        AVATAR_SIZES[size],
+        className,
+      )}
     >
       {initialsOf(name)}
     </span>
@@ -80,7 +116,9 @@ export function PersonCell({ name, sub, size = "md" }) {
       <PersonAvatar name={name} size={size} />
       <span className="min-w-0">
         <span className="block font-medium text-slate-900">{name}</span>
-        {sub ? <span className="block text-sm text-slate-600">{sub}</span> : null}
+        {sub ? (
+          <span className="block text-sm text-slate-600">{sub}</span>
+        ) : null}
       </span>
     </span>
   );
@@ -114,31 +152,74 @@ const TEXTS = {
   muted: "text-slate-600",
 };
 
-export function KpiCard({ label, labelNote, value, sub, subTone = "muted", subAs = "text", icon: Icon, tint = "blue", valueSize = "lg", surface = "white", className = "" }) {
+export function KpiCard({
+  label,
+  labelNote,
+  value,
+  sub,
+  subTone = "muted",
+  subAs = "text",
+  icon,
+  tint = "blue",
+  valueSize = "lg",
+  surface = "white",
+  className = "",
+}) {
+  const icons = { Bell, CalendarDays, ShieldCheck, Users, ShieldAlert };
+  const Icon = typeof icon === "string" ? icons[icon] : icon;
   const surfaces = {
     white: "bg-white ring-slate-200/60",
     amber: "bg-amber-50 ring-amber-200",
     green: "bg-emerald-50 ring-emerald-200",
   };
   return (
-    <div className={cn("rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.07)] ring-1", surfaces[surface], className)}>
+    <div
+      className={cn(
+        "rounded-2xl p-5 shadow-[0_10px_28px_rgba(15,23,42,0.07)] ring-1",
+        surfaces[surface],
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-700">{label}</p>
-          {labelNote ? <p className="text-xs text-slate-500">{labelNote}</p> : null}
+          {labelNote ? (
+            <p className="text-xs text-slate-500">{labelNote}</p>
+          ) : null}
         </div>
         {Icon ? (
-          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", TINTS[tint])}>
+          <span
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+              TINTS[tint],
+            )}
+          >
             <Icon size={20} aria-hidden="true" />
           </span>
         ) : null}
       </div>
-      <p className={cn("mt-2 font-extrabold leading-tight text-slate-900", valueSize === "md" ? "text-3xl" : "text-4xl")}>{value}</p>
+      <p
+        className={cn(
+          "mt-2 font-extrabold leading-tight text-slate-900",
+          valueSize === "md" ? "text-3xl" : "text-4xl",
+        )}
+      >
+        {value}
+      </p>
       {sub ? (
         subAs === "pill" ? (
-          <span className={cn("mt-2 inline-block rounded-md px-2.5 py-1 text-sm font-medium", PILLS[subTone])}>{sub}</span>
+          <span
+            className={cn(
+              "mt-2 inline-block rounded-md px-2.5 py-1 text-sm font-medium",
+              PILLS[subTone],
+            )}
+          >
+            {sub}
+          </span>
         ) : (
-          <p className={cn("mt-2 text-sm font-medium", TEXTS[subTone])}>{sub}</p>
+          <p className={cn("mt-2 text-sm font-medium", TEXTS[subTone])}>
+            {sub}
+          </p>
         )
       ) : null}
     </div>
@@ -171,7 +252,14 @@ const BADGES = {
 
 export function StatusBadge({ status, tone }) {
   return (
-    <span className={cn("inline-flex whitespace-nowrap rounded-lg px-3 py-1 text-sm font-medium", BADGES[tone || STATUS_TONES[status] || "gray"])}>{status}</span>
+    <span
+      className={cn(
+        "inline-flex whitespace-nowrap rounded-lg px-3 py-1 text-sm font-medium",
+        BADGES[tone || STATUS_TONES[status] || "gray"],
+      )}
+    >
+      {status}
+    </span>
   );
 }
 
@@ -185,12 +273,19 @@ const BUTTONS = {
   gray: "border-slate-300 bg-slate-300 text-slate-700 hover:bg-slate-400/70",
 };
 
-export function Btn({ href, variant = "outline", size = "md", className = "", children, ...rest }) {
+export function Btn({
+  href,
+  variant = "outline",
+  size = "md",
+  className = "",
+  children,
+  ...rest
+}) {
   const classes = cn(
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500",
     size === "sm" ? "px-3.5 py-2 text-sm" : "px-4 py-2.5 text-sm",
     BUTTONS[variant],
-    className
+    className,
   );
   if (href) {
     return (
@@ -232,7 +327,12 @@ export function RowActions({ children }) {
 /* ---------- layout ---------- */
 export function Panel({ title, action, children, className = "" }) {
   return (
-    <section className={cn("rounded-2xl bg-white shadow-[0_10px_28px_rgba(15,23,42,0.07)] ring-1 ring-slate-200/70", className)}>
+    <section
+      className={cn(
+        "rounded-2xl bg-white shadow-[0_10px_28px_rgba(15,23,42,0.07)] ring-1 ring-slate-200/70",
+        className,
+      )}
+    >
       {title ? (
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
           <h2 className="text-lg font-bold text-slate-900">{title}</h2>
@@ -245,7 +345,9 @@ export function Panel({ title, action, children, className = "" }) {
 }
 
 export function KpiGrid({ children, className = "lg:grid-cols-4" }) {
-  return <div className={cn("grid gap-4 sm:grid-cols-2", className)}>{children}</div>;
+  return (
+    <div className={cn("grid gap-4 sm:grid-cols-2", className)}>{children}</div>
+  );
 }
 
 /* ---------- form controls ---------- */
@@ -253,7 +355,11 @@ export function SearchBox({ value, onChange, placeholder, className = "" }) {
   return (
     <label className={cn("relative block", className)}>
       <span className="sr-only">{placeholder}</span>
-      <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+      <Search
+        size={18}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+      />
       <input
         type="search"
         value={value}
@@ -265,21 +371,35 @@ export function SearchBox({ value, onChange, placeholder, className = "" }) {
   );
 }
 
-export function SelectBox({ value, onChange, options, label, prefix, className = "" }) {
+export function SelectBox({
+  value,
+  onChange,
+  options,
+  label,
+  prefix,
+  className = "",
+}) {
   return (
     <div className={cn("relative inline-flex items-center", className)}>
-      {prefix ? <span className="pointer-events-none absolute left-3 text-sm text-slate-600">{prefix}</span> : null}
+      {prefix ? (
+        <span className="pointer-events-none absolute left-3 text-sm text-slate-600">
+          {prefix}
+        </span>
+      ) : null}
       <select
         aria-label={label || prefix}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
           "h-11 w-full appearance-none rounded-lg border border-slate-300 bg-white pr-9 text-sm font-medium text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100",
-          prefix ? "pl-[4.75rem]" : "pl-3"
+          prefix ? "pl-[4.75rem]" : "pl-3",
         )}
       >
         {options.map((option) => {
-          const item = typeof option === "string" ? { value: option, label: option } : option;
+          const item =
+            typeof option === "string"
+              ? { value: option, label: option }
+              : option;
           return (
             <option key={item.value} value={item.value}>
               {item.label}
@@ -287,7 +407,11 @@ export function SelectBox({ value, onChange, options, label, prefix, className =
           );
         })}
       </select>
-      <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 text-slate-600" />
+      <ChevronDown
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 text-slate-600"
+      />
     </div>
   );
 }
@@ -295,7 +419,11 @@ export function SelectBox({ value, onChange, options, label, prefix, className =
 // Click the selected chip again to clear the filter.
 export function ChipGroup({ options, value, onChange, label }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-300 bg-white p-1">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-300 bg-white p-1"
+    >
       {options.map((option) => {
         const selected = value === option;
         return (
@@ -304,7 +432,12 @@ export function ChipGroup({ options, value, onChange, label }) {
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(selected ? "" : option)}
-            className={cn("rounded-md px-3 py-1.5 text-sm font-medium transition", selected ? "bg-slate-200 text-slate-900" : "text-slate-700 hover:bg-slate-100")}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-sm font-medium transition",
+              selected
+                ? "bg-slate-200 text-slate-900"
+                : "text-slate-700 hover:bg-slate-100",
+            )}
           >
             {option}
           </button>
@@ -326,11 +459,16 @@ export function Toggle({ checked, onChange, label, withText = true }) {
         "relative inline-flex h-8 shrink-0 items-center rounded-full text-xs font-bold transition",
         withText ? "w-[60px] px-2.5" : "w-12",
         checked ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-600",
-        checked ? "justify-start" : "justify-end"
+        checked ? "justify-start" : "justify-end",
       )}
     >
       {withText ? <span>{checked ? "On" : "Off"}</span> : null}
-      <span className={cn("absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all", checked ? "right-1" : "left-1")} />
+      <span
+        className={cn(
+          "absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all",
+          checked ? "right-1" : "left-1",
+        )}
+      />
     </button>
   );
 }
@@ -338,11 +476,19 @@ export function Toggle({ checked, onChange, label, withText = true }) {
 export function Stars({ value, max = 5 }) {
   const tone = value >= 5 ? "text-emerald-600" : "text-amber-500";
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap" aria-label={`${value} out of ${max} stars`}>
+    <span
+      className="inline-flex items-center gap-2 whitespace-nowrap"
+      aria-label={`${value} out of ${max} stars`}
+    >
       <span className="font-medium text-slate-900">{value}</span>
       <span className={cn("inline-flex", tone)}>
         {Array.from({ length: max }, (_, i) => (
-          <Star key={i} size={16} aria-hidden="true" fill={i < value ? "currentColor" : "none"} />
+          <Star
+            key={i}
+            size={16}
+            aria-hidden="true"
+            fill={i < value ? "currentColor" : "none"}
+          />
         ))}
       </span>
     </span>
@@ -350,7 +496,13 @@ export function Stars({ value, max = 5 }) {
 }
 
 /* ---------- table ---------- */
-export function DataTable({ columns, rows, rowKey, footer, empty = "Nothing matches your filters." }) {
+export function DataTable({
+  columns,
+  rows,
+  rowKey,
+  footer,
+  empty = "Nothing matches your filters.",
+}) {
   return (
     <>
       <div className="overflow-x-auto">
@@ -358,7 +510,11 @@ export function DataTable({ columns, rows, rowKey, footer, empty = "Nothing matc
           <thead>
             <tr className="bg-[#e6f1fb] text-xs font-semibold uppercase tracking-wide text-slate-700">
               {columns.map((column) => (
-                <th key={column.label} scope="col" className={cn("px-5 py-3", column.className)}>
+                <th
+                  key={column.label}
+                  scope="col"
+                  className={cn("px-5 py-3", column.className)}
+                >
                   {column.label}
                 </th>
               ))}
@@ -367,9 +523,18 @@ export function DataTable({ columns, rows, rowKey, footer, empty = "Nothing matc
           <tbody className="divide-y divide-slate-200">
             {rows.length ? (
               rows.map((row) => (
-                <tr key={rowKey(row)} className="transition hover:bg-blue-50/50">
+                <tr
+                  key={rowKey(row)}
+                  className="transition hover:bg-blue-50/50"
+                >
                   {columns.map((column) => (
-                    <td key={column.label} className={cn("px-5 py-3.5 align-middle text-slate-800", column.className)}>
+                    <td
+                      key={column.label}
+                      className={cn(
+                        "px-5 py-3.5 align-middle text-slate-800",
+                        column.className,
+                      )}
+                    >
                       {column.render(row)}
                     </td>
                   ))}
@@ -377,7 +542,10 @@ export function DataTable({ columns, rows, rowKey, footer, empty = "Nothing matc
               ))
             ) : (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-10 text-center text-slate-500">
+                <td
+                  colSpan={columns.length}
+                  className="px-5 py-10 text-center text-slate-500"
+                >
                   {empty}
                 </td>
               </tr>
@@ -385,7 +553,11 @@ export function DataTable({ columns, rows, rowKey, footer, empty = "Nothing matc
           </tbody>
         </table>
       </div>
-      {footer ? <div className="border-t border-slate-200 px-5 py-4 text-sm text-slate-600">{footer}</div> : null}
+      {footer ? (
+        <div className="border-t border-slate-200 px-5 py-4 text-sm text-slate-600">
+          {footer}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -401,8 +573,12 @@ export function downloadCsv(filename, headers, rows) {
     const text = String(cell ?? "");
     return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
-  const csv = [headers, ...rows].map((line) => line.map(escape).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const csv = [headers, ...rows]
+    .map((line) => line.map(escape).join(","))
+    .join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
